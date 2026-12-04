@@ -130,7 +130,7 @@ Everything stays on your machine. FocusGuard has no account, no cloud and no tel
    ```powershell
    Get-FileHash .\FocusGuard-<version>-Setup.msi -Algorithm SHA256
    ```
-3. **Run the MSI** as the Windows account that will manage FocusGuard, and approve elevation. When it finishes, it asks whether to open FocusGuard.
+3. **Run the MSI** as the Windows account that will manage FocusGuard, and approve elevation. When it finishes, it asks whether to open FocusGuard. When you upgrade, a running FocusGuard restarts into the new version by itself.
 4. **Choose a password** in FocusGuard (at least 8 characters). You can also open the app later from the Start menu.
 
    > [!WARNING]

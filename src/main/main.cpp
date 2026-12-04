@@ -59,6 +59,7 @@ constexpr wchar_t kTitle[] = L"FocusGuard (Test Build)";
 constexpr wchar_t kTitle[] = L"FocusGuard";
 #endif
 HINSTANCE instance{};
+HANDLE singletonMutex=nullptr;   // single-instance mutex, released before an upgrade restart
 int dpi = 96;
 int px(int n) { return MulDiv(n, dpi, 96); }
 HFONT bodyFont{}, smallFont{}, titleFont{}, headingFont{}, monoFont{}, labelFont{}, iconFont{}, iconSmallFont{};
@@ -618,6 +619,9 @@ enum Commands {
     NavBase=2000,ProfileBase=3000,SettingsBase=4000,TrayOpen=5000,TrayExit,TrayQuickSocial,TrayFocus,TrayPause15,TrayPause60,
     FirstRunSetup=6000,MenuBase=6100,CopyRow=6200,CheckUpdates=6300
 };
+// The installer closes an older running copy with these; they must never change.
+static_assert(TrayExit==fg::DesktopExitCommand);
+static_assert(std::wstring_view(kWindowClass)==fg::DesktopWindowClass);
 // Header command bar: File, Profiles, Tools, View and Help open the same menus a
 // classic menu bar would, drawn to match the rest of the window.
 constexpr int kMenuWidths[5]={50,72,58,54,54};
@@ -690,6 +694,7 @@ struct App {
     bool trayMenuOpen=false;
     bool buildPending=false,rebuilding=false,updatingLists=false;
     // Opt-in update check (general.check_for_updates); manual checks run on request.
+    fg::ImageIdentity imageAtStart=fg::currentImageIdentity();
     bool updateRunning=false,updateManual=false;ULONGLONG updateStarted=GetTickCount64(),lastAutoUpdateCheck=0;std::wstring updateAvailable;
     std::array<int,4> builtView{-1,-1,-1,-1};
     Json statistics=Json::object();int statsPeriod=0,statsProfileId=0;bool statsPending=false;
@@ -755,7 +760,7 @@ struct App {
         if(changed&&!modal)build();InvalidateRect(hwnd,nullptr,TRUE);}
     bool ownsNotifications(){if(notificationOwner)return true;if(!notificationMutex)return primaryInstance;DWORD result=WaitForSingleObject(notificationMutex,0);notificationOwner=result==WAIT_OBJECT_0||result==WAIT_ABANDONED;return notificationOwner;}
     void balloon(const std::wstring&title,const std::wstring&body);
-    void checkForUpdates(bool manual);void updateResult(fg::UpdateInfo info);void autoUpdateCheck();
+    void restartIfReplaced();void checkForUpdates(bool manual);void updateResult(fg::UpdateInfo info);void autoUpdateCheck();
     void openMenu(int index);int trackMenu(HMENU menu,int x,int y,UINT align=0);void listMenu(HWND source);void copyRow(HWND source)const;int hitItem(int x,int y)const;
     void trayMenu();
     void requestStatistics(bool force=false);void updateTray();void notifyChanges(const Json& previous);void applyPreferences();
@@ -1024,6 +1029,23 @@ void App::requestStatistics(bool force){
 // Reads the latest GitHub release on a worker thread and only ever links to the
 // release page; it never downloads or installs anything. Automatic checks run only
 // when general.check_for_updates is on: one minute after start, then once a day.
+// An upgrade replaces FocusGuard.exe while this copy keeps running the old code.
+// Once Windows Installer has finished, start the new copy and exit, keeping the
+// window's visibility. Upgrades are refused during Hard Mode, so this never shortens it.
+void App::restartIfReplaced(){
+    if(!fg::imageReplacedAndSettled(imageAtStart))return;
+    if(!IsWindowEnabled(hwnd))return;          // a dialog is open; retry on a later tick
+    imageAtStart=fg::currentImageIdentity();   // act once per replacement
+    std::wstring path(32768,L'\0');const DWORD length=GetModuleFileNameW(nullptr,path.data(),static_cast<DWORD>(path.size()));
+    if(!length||length>=path.size())return;path.resize(length);
+    std::wstring command=L"\""+path+L"\""+(IsWindowVisible(hwnd)?L"":L" --tray");
+    if(singletonMutex){CloseHandle(singletonMutex);singletonMutex=nullptr;}
+    STARTUPINFOW startup{};startup.cb=sizeof(startup);PROCESS_INFORMATION process{};
+    if(!CreateProcessW(path.c_str(),command.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&startup,&process)){
+        singletonMutex=CreateMutexW(nullptr,FALSE,fg::MutexName);return;}
+    CloseHandle(process.hThread);CloseHandle(process.hProcess);
+    intentionalExit=true;DestroyWindow(hwnd);
+}
 void App::checkForUpdates(bool manual){
     if(!*FG_UPDATE_REPO)return;
     if(updateRunning){if(manual)updateManual=true;return;}
@@ -1551,7 +1573,7 @@ LRESULT CALLBACK windowProc(HWND h,UINT m,WPARAM w,LPARAM l){
     switch(m){
     case WM_CREATE:{
         dpi=GetDpiForWindow(h);fonts();windowChrome(h);a->build();
-        a->tray={sizeof(NOTIFYICONDATAW)};a->tray.hWnd=h;a->tray.uID=1;a->tray.uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP;a->tray.uCallbackMessage=WM_TRAY;a->styledTrayIcon=trayIconForStyle(L"color");a->tray.hIcon=a->styledTrayIcon;a->trayStyle=L"color";wcsncpy_s(a->tray.szTip,kTitle,_TRUNCATE);Shell_NotifyIconW(NIM_ADD,&a->tray);a->tray.uVersion=NOTIFYICON_VERSION_4;Shell_NotifyIconW(NIM_SETVERSION,&a->tray);a->rpc=std::make_unique<RpcWorker>(h);SetTimer(h,1,1000,nullptr);return 0;}
+        a->tray={sizeof(NOTIFYICONDATAW)};a->tray.hWnd=h;a->tray.uID=1;a->tray.uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP;a->tray.uCallbackMessage=WM_TRAY;a->styledTrayIcon=trayIconForStyle(L"color");a->tray.hIcon=a->styledTrayIcon;a->trayStyle=L"color";wcsncpy_s(a->tray.szTip,kTitle,_TRUNCATE);Shell_NotifyIconW(NIM_ADD,&a->tray);a->tray.uVersion=NOTIFYICON_VERSION_4;Shell_NotifyIconW(NIM_SETVERSION,&a->tray);a->rpc=std::make_unique<RpcWorker>(h);SetTimer(h,1,1000,nullptr);SetPropW(h,fg::DesktopSelfRestartProperty,reinterpret_cast<HANDLE>(1));return 0;}
     case WM_GETMINMAXINFO:{auto mi=reinterpret_cast<MINMAXINFO*>(l);mi->ptMinTrackSize={px(900),px(600)};return 0;}
     case WM_SIZE:if(w!=SIZE_MINIMIZED)a->build();return 0;
     case WM_REBUILD_CONTROLS:a->rebuildControls();return 0;
@@ -1585,11 +1607,11 @@ LRESULT CALLBACK windowProc(HWND h,UINT m,WPARAM w,LPARAM l){
     case WM_INITMENUPOPUP:{HMENU menu=reinterpret_cast<HMENU>(w);for(int id:{ImportProfile,BackupImport,ChangePassword})EnableMenuItem(menu,id,MF_BYCOMMAND|(a->readonly()?MF_GRAYED:MF_ENABLED));EnableMenuItem(menu,NewProfile,MF_BYCOMMAND|(!a->connected||a->locked()?MF_GRAYED:MF_ENABLED));EnableMenuItem(menu,TrayExit,MF_BYCOMMAND|(a->hard()?MF_GRAYED:MF_ENABLED));EnableMenuItem(menu,6000,MF_BYCOMMAND|(!a->connected||!flag(a->snapshot,"first_run")?MF_GRAYED:MF_ENABLED));return 0;}
     case WM_RPC:{std::unique_ptr<Reply> reply(reinterpret_cast<Reply*>(l));if(reply->snapshot)a->applySnapshot(std::move(reply->data),reply->latency);else if(reply->callback)reply->callback(std::move(reply->data));return 0;}
     case WM_ALLOW_MULTIPLE_INSTANCES:return a->setting("advanced.allow_multiple_instances",cachedPreference(L"AllowMultipleInstances",false)?L"true":L"false")==L"true";
-    case WM_TIMER:if(w==1){RECT r=box(0,a->height-33,a->width,33);InvalidateRect(h,&r,FALSE);r=box(a->sidebar,0,a->width-a->sidebar,72);InvalidateRect(h,&r,FALSE);if(a->hard()&&(a->page==Page::Profiles||(a->page==Page::Profile&&a->profileTab==0))){r=box(a->sidebar+32,a->page==Page::Profiles?181:239,a->width-a->sidebar-64,100);InvalidateRect(h,&r,FALSE);}a->updateTray();a->autoUpdateCheck();}return 0;
+    case WM_TIMER:if(w==1){RECT r=box(0,a->height-33,a->width,33);InvalidateRect(h,&r,FALSE);r=box(a->sidebar,0,a->width-a->sidebar,72);InvalidateRect(h,&r,FALSE);if(a->hard()&&(a->page==Page::Profiles||(a->page==Page::Profile&&a->profileTab==0))){r=box(a->sidebar+32,a->page==Page::Profiles?181:239,a->width-a->sidebar-64,100);InvalidateRect(h,&r,FALSE);}a->updateTray();a->autoUpdateCheck();a->restartIfReplaced();}return 0;
     case WM_TRAY:{UINT event=LOWORD(l);if(event==WM_CONTEXTMENU||event==WM_RBUTTONUP)a->trayMenu();else if(event==NIN_SELECT||event==NIN_KEYSELECT||event==WM_LBUTTONDBLCLK){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);}return 0;}
     case WM_CLOSE:if(a->setting("general.minimize_to_tray",L"true")==L"true"||a->hard())ShowWindow(h,SW_HIDE);else a->command(TrayExit);return 0;
     case WM_QUERYENDSESSION:return TRUE;
-    case WM_DESTROY:KillTimer(h,1);closeOverlay();Shell_NotifyIconW(NIM_DELETE,&a->tray);if(a->styledTrayIcon)DestroyIcon(a->styledTrayIcon);if(a->notificationMutex){if(a->notificationOwner)ReleaseMutex(a->notificationMutex);CloseHandle(a->notificationMutex);a->notificationMutex=nullptr;}a->rpc.reset();{MSG msg{};while(PeekMessageW(&msg,h,WM_RPC,WM_RPC,PM_REMOVE))delete reinterpret_cast<Reply*>(msg.lParam);}PostQuitMessage(0);return 0;
+    case WM_DESTROY:KillTimer(h,1);RemovePropW(h,fg::DesktopSelfRestartProperty);closeOverlay();Shell_NotifyIconW(NIM_DELETE,&a->tray);if(a->styledTrayIcon)DestroyIcon(a->styledTrayIcon);if(a->notificationMutex){if(a->notificationOwner)ReleaseMutex(a->notificationMutex);CloseHandle(a->notificationMutex);a->notificationMutex=nullptr;}a->rpc.reset();{MSG msg{};while(PeekMessageW(&msg,h,WM_RPC,WM_RPC,PM_REMOVE))delete reinterpret_cast<Reply*>(msg.lParam);}PostQuitMessage(0);return 0;
     }
     }catch(const std::exception&e){message(h,wide(e.what()),true);}
     return DefWindowProcW(h,m,w,l);
@@ -1598,7 +1620,7 @@ LRESULT CALLBACK windowProc(HWND h,UINT m,WPARAM w,LPARAM l){
 
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,PWSTR commandLine,int show){
     instance=inst;SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);fg::initializeNotifications();
-    HANDLE singleton=CreateMutexW(nullptr,FALSE,fg::MutexName);bool primary=!(singleton&&GetLastError()==ERROR_ALREADY_EXISTS);if(!primary){HWND previous=FindWindowW(kWindowClass,kTitle);bool multiple=cachedPreference(L"AllowMultipleInstances",false);DWORD_PTR answer{};if(previous&&SendMessageTimeoutW(previous,WM_ALLOW_MULTIPLE_INSTANCES,0,0,SMTO_ABORTIFHUNG,500,&answer))multiple=answer!=0;if(!multiple){if(previous){ShowWindow(previous,SW_RESTORE);SetForegroundWindow(previous);}CloseHandle(singleton);return 0;}}
+    HANDLE& singleton=singletonMutex;singleton=CreateMutexW(nullptr,FALSE,fg::MutexName);bool primary=!(singleton&&GetLastError()==ERROR_ALREADY_EXISTS);if(!primary){HWND previous=FindWindowW(kWindowClass,kTitle);bool multiple=cachedPreference(L"AllowMultipleInstances",false);DWORD_PTR answer{};if(previous&&SendMessageTimeoutW(previous,WM_ALLOW_MULTIPLE_INSTANCES,0,0,SMTO_ABORTIFHUNG,500,&answer))multiple=answer!=0;if(!multiple){if(previous){ShowWindow(previous,SW_RESTORE);SetForegroundWindow(previous);}CloseHandle(singleton);return 0;}}
     INITCOMMONCONTROLSEX controls{sizeof(controls),ICC_LISTVIEW_CLASSES|ICC_STANDARD_CLASSES|ICC_WIN95_CLASSES};InitCommonControlsEx(&controls);theme(systemDark());fonts();
     WNDCLASSEXW wc{sizeof(wc)};wc.hInstance=inst;wc.lpfnWndProc=windowProc;wc.lpszClassName=kWindowClass;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.hIcon=static_cast<HICON>(LoadImageW(inst,MAKEINTRESOURCEW(101),IMAGE_ICON,32,32,LR_DEFAULTCOLOR));wc.hIconSm=static_cast<HICON>(LoadImageW(inst,MAKEINTRESOURCEW(101),IMAGE_ICON,16,16,LR_DEFAULTCOLOR));RegisterClassExW(&wc);
     wc.lpfnWndProc=formProc;wc.lpszClassName=kFormClass;wc.hbrBackground=backgroundBrush;RegisterClassExW(&wc);

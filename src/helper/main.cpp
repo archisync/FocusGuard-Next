@@ -72,6 +72,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
     if (!ProcessIdToSessionId(GetCurrentProcessId(),&session) || session == 0) { CloseHandle(mutex); return 1; }
     const std::wstring executable = (fg::executableDirectory() / L"FocusGuard.exe").wstring();
     Sleep(1000); // Allow the separate login Run entry to create the UI first.
+    const fg::ImageIdentity image = fg::currentImageIdentity();
     HANDLE ui = findUi(executable,session);
     bool observedUi = ui != nullptr;
     bool preferencesKnown = false, startWithWindows = false, startMinimized = true;
@@ -84,6 +85,8 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int) {
         if(RegGetValueW(HKEY_LOCAL_MACHINE,fg::RegistryRoot,L"UninstallPending",RRF_RT_REG_DWORD,nullptr,&uninstalling,&bytes)==ERROR_SUCCESS && uninstalling) {
             if(ui)CloseHandle(ui);CloseHandle(mutex);return 0;
         }
+        // After an upgrade replaces this program, exit so the watchdog starts the new one.
+        if(fg::imageReplacedAndSettled(image)) { if(ui)CloseHandle(ui); CloseHandle(mutex); return 0; }
         const auto now = std::chrono::steady_clock::now();
         if(now - preferenceRefresh >= std::chrono::seconds(preferencesKnown ? 30 : 5)) {
             preferenceRefresh = now;
