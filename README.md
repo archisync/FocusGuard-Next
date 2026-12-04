@@ -12,8 +12,10 @@
 ![Offline](https://img.shields.io/badge/telemetry-none-059669)
 ![Browsers](https://img.shields.io/badge/browsers-Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-0284C7)
 [![License: PolyForm Strict 1.0.0](https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-64748B)](LICENSE.md)
+![Actively maintained](https://img.shields.io/badge/maintained-yes-059669)
+[![GitHub stars](https://img.shields.io/github/stars/archisync/FocusGuard-Next?style=flat&logo=github&label=stars&color=F59E0B)](https://github.com/archisync/FocusGuard-Next/stargazers)
 
-[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [How it works](#how-it-works) · [Build](#build-from-source) · [Docs](#documentation) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [How it works](#how-it-works) · [Build](#build-from-source) · [Docs](#documentation) · [Support](#support-and-maintenance) · [License](#license)
 
 <img src="docs/images/light-profiles.png" width="860" alt="FocusGuard profiles page in the light theme">
 
@@ -24,6 +26,9 @@
 FocusGuard is a C++20 focus manager for x64 Windows. Enforcement lives in a **SYSTEM service**, not the window you can close. Website rules apply **before VPN and proxy routing**. Locked and Hard Mode have **no pause button**. The desktop app is plain Win32 and COMCTL with custom flat painting. It has no web runtime, no .NET and no WinUI, so it starts instantly and stays small.
 
 Everything stays on your machine. FocusGuard has no account, no cloud and no telemetry. The only optional network request is an update check, which is off by default. See [PRIVACY.md](PRIVACY.md).
+
+> [!NOTE]
+> **FocusGuard is actively maintained.** New versions ship on the [Releases](https://github.com/archisync/FocusGuard-Next/releases) page, and the optional in-app update check tells you when one is out. If FocusGuard helps you focus, please **⭐ star this repository**. It helps other people find it and keeps the project going.
 
 ## Features
 
@@ -224,6 +229,14 @@ Releases are built and tested locally with `compile-fg\compile.bat` and uploaded
 
 Unit tests and installer smoke checks never install services, change machine policies or close your programs. See [implementation and verification](docs/IMPLEMENTATION.md).
 
+## Support and maintenance
+
+FocusGuard is actively maintained: bugs are fixed, Windows and browser changes are tracked, and new features are added over time.
+
+- **Found a bug or have an idea?** Open an [issue](https://github.com/archisync/FocusGuard-Next/issues). Include your Windows version, FocusGuard version and browser.
+- **Want to know when a new version is out?** Turn on the update check in Settings > General, or choose **Watch > Custom > Releases** at the top of the repository page.
+- **Like FocusGuard?** [⭐ Star the repository](https://github.com/archisync/FocusGuard-Next). It's free, takes one click and helps more people discover it.
+
 ## License
 
 FocusGuard is **source-available**, not open source: it uses the [PolyForm Strict License 1.0.0](LICENSE.md). You may read the code and use the app for personal or other non-commercial purposes. Modifying it, reusing the code, redistributing it and commercial use are not allowed without written permission from the repository owner. Contact [archisync on GitHub](https://github.com/archisync) for commercial or other uses. Third-party components keep their own licenses ([notices](THIRD_PARTY_NOTICES.md)).
@@ -258,5 +271,8 @@ tests              Core, backups, browser rules and guard, HTTP, UI, assets, MSI
 ---
 
 <div align="center">
+
+**If FocusGuard helps you, [give it a ⭐ on GitHub](https://github.com/archisync/FocusGuard-Next). Thank you!**
+
 <sub>Less noise. More intention. · <a href="LICENSE.md">License</a> · Third-party components: <a href="THIRD_PARTY_NOTICES.md">notices</a> · <a href="PRIVACY.md">Privacy</a></sub>
 </div>

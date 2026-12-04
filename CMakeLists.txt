@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(FocusGuard VERSION 1.1.21 LANGUAGES C CXX RC)
+project(FocusGuard VERSION 1.1.22 LANGUAGES C CXX RC)
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "FocusGuard requires 64-bit Windows and a Windows SDK toolchain.")
 endif()
