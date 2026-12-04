@@ -1,0 +1,10 @@
+* text=auto
+*.cpp text eol=lf
+*.h text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.wxs text eol=lf
+*.rc text eol=lf
+*.ico binary
+CMakeLists.txt text eol=lf

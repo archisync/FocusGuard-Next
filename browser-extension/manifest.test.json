@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "FocusGuard Browser Companion - Test",
+  "version": "1.1.2",
+  "description": "Connects only to the isolated FocusGuard test installation.",
+  "minimum_chrome_version": "121",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqoegUDYj+l6Ifjs+Uoak3hiTU+NogdAuH4Ol+CTm+M+SgP/xosUedxTDZN7YzhOOg/URzlU2s9U/344ikOwgF/3aJvDC0jphjpTK4T3xHdLSR1Xxq9fGRNrJ6t4SbBHQWcQwT6K3DWZTZVzfhSxiYKizlwVer8yl5CLAINlTlWIbqLceHJdMM+n3zQg5jFvoqtEq3L83oqwCZ9UQbOpAneuw6WNcT/dEjYvaZstteEvCZDiPjhiEWRnIv3grpapfmHuYL1rIqI0c+JCnyOyn1+bMHIRnlFkIeD2tU6KIuKsLvWZuysC+YQYDjdcDuz7SJ2VYGKTGl2+uVKbW3AOS7wIDAQAB",
+  "permissions": ["nativeMessaging", "declarativeNetRequest", "storage", "contextMenus", "tabs", "webNavigation", "webRequest", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {"default_popup": "popup.html", "default_title": "FocusGuard - Test"},
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"},
+  "web_accessible_resources": [{"resources": ["blocked.html", "blocked.js", "style.css", "icon128.png"], "matches": ["http://*/*", "https://*/*"]}],
+  "incognito": "split",
+  "options_ui": {"page": "manage.html", "open_in_tab": true},
+  "commands": {"block-current-site": {"suggested_key": {"default": "Alt+Shift+B"}, "description": "Block the current website in your quick-action profile"}}
+}

@@ -1,0 +1,40 @@
+# Build output and local tool copies
+/build*/
+/out/
+/.tools/
+/.local-data/
+/.vs/
+/.vscode/
+/.idea/
+node_modules/
+__pycache__/
+*.pyc
+*.user
+*.pdb
+*.ilk
+*.obj
+*.log
+
+# Packages are produced by compile-fg\compile.bat, never committed
+*.msi
+*.wixpdb
+*.crx
+*.xpi
+
+# Local data and secrets: never commit signing keys, certificates or credentials
+*.db
+*.db-wal
+*.db-shm
+*.fgbak
+*.fgauto
+*.pfx
+*.p12
+*.pem
+*.key
+*.dpapi
+.env
+.env.*
+
+# Local AI-assistant / editor settings
+/.claude/
+/.codex/

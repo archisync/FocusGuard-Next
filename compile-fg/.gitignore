@@ -1,0 +1,9 @@
+# Build outputs and machine-specific state. Only the scripts are committed.
+/[0-9]*/
+/paths.ini
+/build-state.json
+/build-history.log
+*.pem
+*.pfx
+*.p12
+*.dpapi

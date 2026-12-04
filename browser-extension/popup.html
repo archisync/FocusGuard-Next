@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FocusGuard companion</title><link rel="stylesheet" href="style.css"></head>
+<body class="popup">
+<header>
+  <img class="logo" src="icon48.png" alt="">
+  <div class="brand"><strong>FocusGuard</strong><span id="variant" class="muted small"></span></div>
+  <span id="state-pill" class="pill">Connecting</span>
+</header>
+<main>
+  <div>
+    <p id="connection" class="headline">Connecting...</p>
+    <p id="detail" class="muted small"></p>
+  </div>
+  <p id="mode-banner" class="banner" hidden></p>
+  <p id="private-warning" class="banner bad" hidden></p>
+
+  <section id="site-card" class="card" hidden aria-labelledby="site-host">
+    <div class="site-head">
+      <div><span class="label">This website</span><h2 id="site-host"></h2></div>
+      <span id="site-state" class="tag"></span>
+    </div>
+    <p id="site-detail" class="muted small"></p>
+    <div class="grid">
+      <label for="profile-select">Profile</label><select id="profile-select" title="Profile used by these buttons, the right-click menu and Alt+Shift+B"></select>
+      <label for="scope-select">Scope</label><select id="scope-select"></select>
+    </div>
+    <div class="actions">
+      <button id="block-site" class="danger" type="button">Block website</button>
+      <button id="allow-site" class="secondary" type="button">Allow website</button>
+    </div>
+    <ul id="site-rules" class="rules" aria-label="Rules matching this website"></ul>
+  </section>
+  <p id="site-unsupported" class="muted small" hidden>Open a website (http or https) to block or allow it from here.</p>
+
+  <form id="quick-form" class="card" autocomplete="off">
+    <label class="label" for="quick-host">Add any website</label>
+    <div class="row" style="margin-top:6px">
+      <input id="quick-host" type="text" placeholder="example.com" spellcheck="false" maxlength="253">
+      <button id="quick-block" type="submit">Block</button>
+      <button id="quick-allow" class="secondary" type="button">Allow</button>
+    </div>
+  </form>
+
+  <section class="card" aria-labelledby="profiles-title">
+    <div class="section-head"><h3 id="profiles-title">Profiles</h3><button id="new-profile" class="link" type="button">+ New profile</button></div>
+    <form id="new-profile-form" class="row" hidden style="margin-bottom:8px">
+      <input id="new-profile-name" type="text" placeholder="Profile name" maxlength="64">
+      <button id="create-profile" type="submit">Create</button>
+    </form>
+    <ul id="profile-list" class="profiles"></ul>
+  </section>
+
+  <p id="action-status" class="status" role="status" aria-live="polite"></p>
+
+  <details>
+    <summary>Block-page message</summary>
+    <form id="message-form">
+      <label for="custom-message" class="sr-label muted small">Shown on the page that replaces a blocked website.</label>
+      <textarea id="custom-message" maxlength="1000" rows="3" aria-describedby="custom-help" disabled></textarea>
+      <p id="custom-help" class="muted small">Connect to FocusGuard to edit this message.</p>
+      <div class="row"><button id="save-message" type="submit" disabled>Save message</button><p id="save-status" class="muted small" role="status" aria-live="polite"></p></div>
+    </form>
+  </details>
+
+  <details>
+    <summary>Status and diagnostics</summary>
+    <div class="small" style="display:grid;gap:6px">
+      <p id="rules" class="muted"></p>
+      <p id="private" class="muted"></p>
+      <p id="version" class="muted"></p>
+    </div>
+  </details>
+</main>
+<footer>
+  <button id="open-manager" class="link" type="button">Open full manager</button>
+  <span class="muted small">Alt+Shift+B blocks the current site</span>
+</footer>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "FocusGuard Browser Companion",
+  "version": "1.1.2",
+  "description": "Applies FocusGuard website rules before browser proxy or VPN traffic and reports blocked visits to the local app.",
+  "minimum_chrome_version": "121",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtVLorN3NGAQzNcDAPQK/66N99/QKxjUHuhhujNKUms60H2LG+IFBEuX4nbbFJz8HhXwrFK3v9K4wAgKIlmaj6BzJ8jOmOagxkrsvrlbeoarSnIg+LMx5oyqApM8/fPWbkMIGf8FKWX2l9jT27Zk8SM81grq2l17Kkw8zhg4/HL2ArBAuO9DuXuSjKCKGvhBEHI6IIfjq5YtO/ppcs4aXgDqwWYMxS1aqqeHyFUHu7SF+6qog+AMxaSdXWYGVJmvPWZqdoXYiSYOJPNvI8mmMoMqcYzV5FyXltcuvOQidlSBlDV6D5sSM0SXmv/KqNbje90nd3ksF+Pq3mLoD/93tOwIDAQAB",
+  "permissions": ["nativeMessaging", "declarativeNetRequest", "storage", "contextMenus", "tabs", "webNavigation", "webRequest", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {"default_popup": "popup.html", "default_title": "FocusGuard"},
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"},
+  "web_accessible_resources": [{"resources": ["blocked.html", "blocked.js", "style.css", "icon128.png"], "matches": ["http://*/*", "https://*/*"]}],
+  "incognito": "split",
+  "options_ui": {"page": "manage.html", "open_in_tab": true},
+  "commands": {"block-current-site": {"suggested_key": {"default": "Alt+Shift+B"}, "description": "Block the current website in your quick-action profile"}}
+}

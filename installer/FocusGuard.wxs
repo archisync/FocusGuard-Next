@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <?if $(var.TestBuild) = "true" ?>
+    <?define ProductName="FocusGuard (Test Build)" ?>
+    <?define InstallSubdir="FocusGuard-Test" ?>
+    <?define ServiceName="FocusGuardSvcTest" ?>
+    <?define WatchdogName="FocusGuardWatchdogTest" ?>
+    <?define UpgradeCode="455E9D9D-BA2A-4F63-9660-E8FDA04543E7" ?>
+    <?define AppUserModelId="FocusGuard.Desktop.Test" ?>
+    <?define NativeHostName="com.focusguard.browser.test" ?>
+  <?else?>
+    <?define ProductName="FocusGuard" ?>
+    <?define InstallSubdir="FocusGuard" ?>
+    <?define ServiceName="FocusGuardSvc" ?>
+    <?define WatchdogName="FocusGuardWatchdog" ?>
+    <?define UpgradeCode="46C9BD66-5C02-41F2-A8A1-2FAD485D30C4" ?>
+    <?define AppUserModelId="FocusGuard.Desktop" ?>
+    <?define NativeHostName="com.focusguard.browser" ?>
+  <?endif?>
+  <Package Name="$(var.ProductName)" Manufacturer="FocusGuard" Version="$(var.Version)" UpgradeCode="$(var.UpgradeCode)" Scope="perMachine" InstallerVersion="500" Language="1033">
+    <SummaryInformation Description="Native Windows focus and productivity manager" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of FocusGuard is already installed." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" />
+    <!-- WindowsBuild can report a compatibility-era build on Windows 10/11.
+         Read the actual build from the native registry, as recommended by WiX. -->
+    <Property Id="FG_WINDOWS_BUILD" Secure="yes">
+      <RegistrySearch Id="WindowsBuildSearch" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR (VersionNT64 AND FG_WINDOWS_BUILD &gt;= 18362)" Message="FocusGuard requires 64-bit Windows 10 version 1903 (build 18362) or newer. Detected build: [FG_WINDOWS_BUILD]." />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="$(var.InstallSubdir)">
+        <Component Id="DesktopApp" Guid="*" Bitness="always64">
+          <File Id="MainExe" Source="$(var.BinDir)\FocusGuard.exe" KeyPath="yes" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\$(var.InstallSubdir)" Name="InstallPath" Value="[INSTALLFOLDER]" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\$(var.InstallSubdir)" Name="OwnerSid" Value="[UserSID]" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\$(var.InstallSubdir)" Name="ProductCode" Value="[ProductCode]" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\$(var.InstallSubdir)" Name="Version" Value="$(var.Version)" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run" Name="$(var.InstallSubdir)" Value="&quot;[#MainExe]&quot; --startup" Type="string" />
+          <RemoveRegistryKey Root="HKLM" Key="SOFTWARE\$(var.InstallSubdir)" Action="removeOnUninstall" />
+        </Component>
+        <Component Id="CoreService" Guid="*" Bitness="always64">
+          <File Id="ServiceExe" Source="$(var.BinDir)\FocusGuardSvc.exe" KeyPath="yes" />
+          <ServiceInstall Id="CoreInstall" Name="$(var.ServiceName)" DisplayName="$(var.ProductName) Engine" Description="Enforces configured FocusGuard profiles and schedules." Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" Vital="yes" />
+          <ServiceControl Id="CoreControl" Name="$(var.ServiceName)" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        </Component>
+        <Component Id="WatchdogService" Guid="*" Bitness="always64">
+          <File Id="WatchdogExe" Source="$(var.BinDir)\FocusGuardWatchdog.exe" KeyPath="yes" />
+          <ServiceInstall Id="WatchdogInstall" Name="$(var.WatchdogName)" DisplayName="$(var.ProductName) Watchdog" Description="Restarts FocusGuard after unexpected service failure." Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" Vital="yes" />
+          <ServiceControl Id="WatchdogControl" Name="$(var.WatchdogName)" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        </Component>
+        <Component Id="Helper" Guid="*" Bitness="always64">
+          <File Id="HelperExe" Source="$(var.BinDir)\FocusGuardHelper.exe" KeyPath="yes" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run" Name="$(var.InstallSubdir)Helper" Value="&quot;[#HelperExe]&quot;" Type="string" />
+        </Component>
+        <Component Id="Proxy" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\FocusGuardProxy.exe" KeyPath="yes" /></Component>
+        <Component Id="BrowserHost" Guid="*" Bitness="always64">
+          <File Source="$(var.BinDir)\FocusGuardBrowserHost.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="ChromiumHostRegistration" Guid="*" Bitness="always64">
+          <File Id="NativeHostManifest" Source="$(var.BinDir)\browser-native-host.json" KeyPath="yes" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Google\Chrome\NativeMessagingHosts\$(var.NativeHostName)" Value="[#NativeHostManifest]" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Edge\NativeMessagingHosts\$(var.NativeHostName)" Value="[#NativeHostManifest]" Type="string" />
+        </Component>
+        <Component Id="FirefoxHostRegistration" Guid="*" Bitness="always64">
+          <File Id="FirefoxNativeHostManifest" Source="$(var.BinDir)\browser-native-host-firefox.json" KeyPath="yes" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Mozilla\NativeMessagingHosts\$(var.NativeHostName)" Value="[#FirefoxNativeHostManifest]" Type="string" />
+        </Component>
+        <Component Id="IntegrityManifest" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\integrity.json" KeyPath="yes" /></Component>
+        <Directory Id="BrowserExtensionFolder" Name="browser-extension">
+          <Component Id="BrowserCompanion" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\manifest.json" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_manifest_test_json" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\manifest.test.json" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_background_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\background.js" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_policy_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\policy.js" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_context_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\context.js" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_blocked_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\blocked.html" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_blocked_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\blocked.js" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_popup_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\popup.html" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_popup_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\popup.js" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_manage_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\manage.html" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_manage_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\manage.js" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_style_css" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\style.css" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_icon16_png" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\icon16.png" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_icon48_png" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\icon48.png" KeyPath="yes" /></Component>
+          <Component Id="BrowserCompanion_icon128_png" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension\icon128.png" KeyPath="yes" /></Component>
+        </Directory>
+        <Component Id="Notices" Guid="*" Bitness="always64"><File Source="$(var.SourceDir)\THIRD_PARTY_NOTICES.md" KeyPath="yes" /></Component>
+        <Directory Id="FirefoxExtensionFolder" Name="browser-extension-firefox">
+          <Component Id="FirefoxCompanion" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\manifest.json" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_manifest_test_json" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\manifest.test.json" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_background_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\background.html" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_background_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\background.js" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_policy_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\policy.js" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_blocked_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\blocked.html" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_blocked_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\blocked.js" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_popup_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\popup.html" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_popup_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\popup.js" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_manage_html" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\manage.html" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_manage_js" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\manage.js" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_style_css" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\style.css" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_icon16_png" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\icon16.png" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_icon48_png" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\icon48.png" KeyPath="yes" /></Component>
+          <Component Id="FirefoxCompanion_icon128_png" Guid="*" Bitness="always64"><File Source="$(var.BinDir)\browser-extension-firefox\icon128.png" KeyPath="yes" /></Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="MenuFolder" Name="$(var.ProductName)">
+        <Component Id="StartShortcut" Guid="*">
+          <Shortcut Id="StartShortcutItem" Name="$(var.ProductName)" Target="[#MainExe]" WorkingDirectory="INSTALLFOLDER">
+            <ShortcutProperty Key="System.AppUserModel.ID" Value="$(var.AppUserModelId)" />
+          </Shortcut>
+          <RemoveFolder Id="MenuRemove" Directory="MenuFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="SOFTWARE\$(var.InstallSubdir)" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Binary Id="CustomActions" SourceFile="$(var.BinDir)\FocusGuardCA.dll" />
+    <CustomAction Id="AuthorizeRemoval" BinaryRef="CustomActions" DllEntry="AuthorizeRemoval" Execute="immediate" Return="check" />
+    <CustomAction Id="PrepareRemoval" BinaryRef="CustomActions" DllEntry="PrepareRemoval" Execute="deferred" Impersonate="no" Return="check" />
+    <InstallExecuteSequence>
+      <Custom Action="AuthorizeRemoval" Before="InstallInitialize" Condition="Installed AND (REMOVE~=&quot;ALL&quot; OR REINSTALL)" />
+      <Custom Action="PrepareRemoval" Before="StopServices" Condition="Installed AND (REMOVE~=&quot;ALL&quot; OR REINSTALL)" />
+    </InstallExecuteSequence>
+    <Feature Id="MainFeature" Title="$(var.ProductName)" Level="1">
+      <ComponentRef Id="DesktopApp" /><ComponentRef Id="CoreService" /><ComponentRef Id="WatchdogService" /><ComponentRef Id="Helper" /><ComponentRef Id="Proxy" /><ComponentRef Id="Notices" /><ComponentRef Id="StartShortcut" />
+      <ComponentRef Id="BrowserHost" /><ComponentRef Id="ChromiumHostRegistration" /><ComponentRef Id="FirefoxHostRegistration" />
+      <ComponentRef Id="BrowserCompanion" />
+      <ComponentRef Id="BrowserCompanion_manifest_test_json" />
+      <ComponentRef Id="BrowserCompanion_background_js" />
+      <ComponentRef Id="BrowserCompanion_policy_js" />
+      <ComponentRef Id="BrowserCompanion_context_js" />
+      <ComponentRef Id="BrowserCompanion_blocked_html" />
+      <ComponentRef Id="BrowserCompanion_blocked_js" />
+      <ComponentRef Id="BrowserCompanion_popup_html" />
+      <ComponentRef Id="BrowserCompanion_popup_js" />
+      <ComponentRef Id="BrowserCompanion_manage_html" />
+      <ComponentRef Id="BrowserCompanion_manage_js" />
+      <ComponentRef Id="BrowserCompanion_style_css" />
+      <ComponentRef Id="BrowserCompanion_icon16_png" />
+      <ComponentRef Id="BrowserCompanion_icon48_png" />
+      <ComponentRef Id="BrowserCompanion_icon128_png" /><ComponentRef Id="IntegrityManifest" />
+
+      <ComponentRef Id="FirefoxCompanion" />
+      <ComponentRef Id="FirefoxCompanion_manifest_test_json" />
+      <ComponentRef Id="FirefoxCompanion_background_html" />
+      <ComponentRef Id="FirefoxCompanion_background_js" />
+      <ComponentRef Id="FirefoxCompanion_policy_js" />
+      <ComponentRef Id="FirefoxCompanion_blocked_html" />
+      <ComponentRef Id="FirefoxCompanion_blocked_js" />
+      <ComponentRef Id="FirefoxCompanion_popup_html" />
+      <ComponentRef Id="FirefoxCompanion_popup_js" />
+      <ComponentRef Id="FirefoxCompanion_manage_html" />
+      <ComponentRef Id="FirefoxCompanion_manage_js" />
+      <ComponentRef Id="FirefoxCompanion_style_css" />
+      <ComponentRef Id="FirefoxCompanion_icon16_png" />
+      <ComponentRef Id="FirefoxCompanion_icon48_png" />
+      <ComponentRef Id="FirefoxCompanion_icon128_png" />
+    </Feature>
+  </Package>
+</Wix>

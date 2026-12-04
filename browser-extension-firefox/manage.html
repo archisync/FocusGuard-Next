@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FocusGuard manager</title><link rel="stylesheet" href="style.css"></head>
+<body class="manage">
+<header>
+  <img src="icon48.png" alt="">
+  <div class="brand"><h1>FocusGuard manager</h1><p id="variant" class="muted small"></p></div>
+  <span id="state-pill" class="pill">Connecting</span>
+</header>
+<div class="layout">
+  <aside>
+    <p id="mode-banner" class="banner" hidden></p>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="label">Profiles</span><span id="profile-count" class="muted small"></span></div>
+      <ul id="profile-list" class="profiles" aria-label="Profiles"></ul>
+      <form id="new-profile-form" class="row" style="margin-top:10px" autocomplete="off">
+        <input id="new-profile-name" type="text" placeholder="New profile name" maxlength="64" aria-label="New profile name">
+        <button id="create-profile" type="submit">Add</button>
+      </form>
+    </div>
+    <div class="card small" style="display:grid;gap:6px">
+      <span class="label">Shortcuts</span>
+      <p><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> blocks the current website in your quick-action profile.</p>
+      <p>Right-click any page or link and choose <strong>FocusGuard</strong> to block or allow it.</p>
+      <p class="muted">Profiles are paused, scheduled and deleted in the Windows app.</p>
+    </div>
+  </aside>
+
+  <section>
+    <div id="profile-panel" class="card" hidden>
+      <div class="profile-head">
+        <span id="profile-dot" class="dot"></span>
+        <h2 id="profile-name"></h2>
+        <span id="profile-state" class="tag"></span>
+        <button id="profile-quick" class="secondary" type="button">Use for quick actions</button>
+        <button id="profile-start" type="button">Start now</button>
+      </div>
+    </div>
+    <p id="no-profile" class="card empty">Connect to FocusGuard and choose a profile.</p>
+
+    <form id="add-form" class="card" autocomplete="off">
+      <span class="label" style="margin-bottom:8px">Add a website rule</span>
+      <div class="add-grid">
+        <label>Rule<select id="add-list"><option value="blocklist">Block</option><option value="allowlist">Allow (allowlist)</option></select></label>
+        <label>Match<select id="add-match"><option value="domain">Site and subdomains</option><option value="exact">Exact host only</option></select></label>
+        <label>Website<input id="add-value" type="text" placeholder="example.com" spellcheck="false" maxlength="253"></label>
+        <button id="add-button" type="submit">Add rule</button>
+      </div>
+      <details style="margin-top:10px">
+        <summary>Add several websites at once</summary>
+        <div style="display:grid;gap:8px">
+          <textarea id="bulk-values" placeholder="One website per line, for example:&#10;youtube.com&#10;reddit.com&#10;news.example.org" spellcheck="false"></textarea>
+          <div class="row"><button id="bulk-add" type="button">Add all with the rule and match above</button><span id="bulk-progress" class="muted small"></span></div>
+        </div>
+      </details>
+    </form>
+
+    <div class="card" style="display:grid;gap:10px">
+      <div class="toolbar">
+        <span class="label" style="flex:1">Website rules</span>
+        <input id="filter" type="search" placeholder="Filter rules" aria-label="Filter rules">
+        <select id="filter-list" aria-label="Show"><option value="">All rules</option><option value="blocklist">Blocks</option><option value="allowlist">Allows</option></select>
+        <button id="copy-rules" class="secondary" type="button">Copy list</button>
+      </div>
+      <table>
+        <thead><tr><th>Rule</th><th>Match</th><th>Website or pattern</th><th>Note</th><th></th></tr></thead>
+        <tbody id="rule-rows"></tbody>
+      </table>
+      <p id="rule-empty" class="empty" hidden></p>
+    </div>
+
+    <p id="action-status" class="status" role="status" aria-live="polite"></p>
+
+    <div class="two">
+      <form id="message-form" class="card" style="display:grid;gap:8px">
+        <label class="label" for="custom-message">Block-page message</label>
+        <textarea id="custom-message" maxlength="1000" aria-describedby="custom-help" disabled></textarea>
+        <p id="custom-help" class="muted small"></p>
+        <div class="row"><button id="save-message" type="submit" disabled>Save message</button><span id="save-status" class="muted small" role="status" aria-live="polite"></span></div>
+      </form>
+      <div class="card" style="display:grid;gap:8px">
+        <span class="label">Status</span>
+        <dl>
+          <dt>Service</dt><dd id="connection">Connecting...</dd>
+          <dt>Details</dt><dd id="detail"></dd>
+          <dt>Browser rules</dt><dd id="rules"></dd>
+          <dt>Private windows</dt><dd id="private"></dd>
+          <dt>Version</dt><dd id="version"></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="manage.js"></script>
+</body>
+</html>

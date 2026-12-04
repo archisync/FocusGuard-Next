@@ -1,0 +1,16 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+  "configurePresets": [
+    {"name": "windows-release", "displayName": "Windows x64 release", "generator": "Visual Studio 17 2022", "architecture": "x64", "binaryDir": "${sourceDir}/build-prod", "cacheVariables": {"FOCUSGUARD_TEST_BUILD": "OFF", "BUILD_TESTING": "ON"}},
+    {"name": "test-release", "displayName": "Windows x64 test build", "inherits": "windows-release", "binaryDir": "${sourceDir}/build-test", "cacheVariables": {"FOCUSGUARD_TEST_BUILD": "ON"}}
+  ],
+  "buildPresets": [
+    {"name": "windows-release", "configurePreset": "windows-release", "configuration": "Release"},
+    {"name": "test-release", "configurePreset": "test-release", "configuration": "Release"}
+  ],
+  "testPresets": [
+    {"name": "windows-release", "configurePreset": "windows-release", "configuration": "Release", "output": {"outputOnFailure": true}},
+    {"name": "test-release", "configurePreset": "test-release", "configuration": "Release", "output": {"outputOnFailure": true}}
+  ]
+}

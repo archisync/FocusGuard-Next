@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "FocusGuard Browser Companion",
+  "version": "1.1.2",
+  "description": "Checks FocusGuard website rules before Firefox or LibreWolf sends VPN or proxy traffic.",
+  "browser_specific_settings": {"gecko": {"id": "focusguard@focusguard.local", "strict_min_version": "140.0", "data_collection_permissions": {"required": ["browsingActivity"]}}, "gecko_android": {"strict_min_version": "142.0"}},
+  "permissions": ["nativeMessaging", "storage", "contextMenus", "tabs", "webNavigation", "webRequest", "webRequestBlocking", "http://*/*", "https://*/*"],
+  "background": {"page": "background.html", "persistent": true},
+  "browser_action": {"default_popup": "popup.html", "default_title": "FocusGuard"},
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"},
+  "web_accessible_resources": ["blocked.html", "blocked.js", "style.css", "icon128.png"],
+  "incognito": "spanning",
+  "options_ui": {"page": "manage.html", "open_in_tab": true},
+  "commands": {"block-current-site": {"suggested_key": {"default": "Alt+Shift+B"}, "description": "Block the current website in your quick-action profile"}}
+}
