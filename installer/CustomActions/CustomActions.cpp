@@ -1,6 +1,9 @@
 #include <windows.h>
 #include <msi.h>
 #include <msiquery.h>
+#include <shellapi.h>
+#include <iterator>
+#include <string>
 #include "client.h"
 
 namespace {
@@ -40,4 +43,29 @@ extern "C" __declspec(dllexport) UINT __stdcall AuthorizeRemoval(MSIHANDLE insta
 }
 extern "C" __declspec(dllexport) UINT __stdcall PrepareRemoval(MSIHANDLE install) {
     return removalCheck(install, "uninstall.commit");
+}
+
+// Runs in the InstallUISequence after a successful ExecuteAction, so it is in the
+// interactive client process: the user's own session and (for a normal double-click
+// install) the user's unelevated token. Silent installs skip the UI sequence and are
+// never prompted. Any failure here is ignored; the installation has already succeeded.
+extern "C" __declspec(dllexport) UINT __stdcall OfferLaunch(MSIHANDLE install) {
+    try {
+        wchar_t folder[MAX_PATH * 2]{}; DWORD length = static_cast<DWORD>(std::size(folder));
+        if (MsiGetPropertyW(install, L"INSTALLFOLDER", folder, &length) != ERROR_SUCCESS || !*folder) return ERROR_SUCCESS;
+        std::wstring directory(folder);
+        if (directory.back() != L'\\') directory += L'\\';
+        const std::wstring executable = directory + L"FocusGuard.exe";
+        if (GetFileAttributesW(executable.c_str()) == INVALID_FILE_ATTRIBUTES) return ERROR_SUCCESS;
+        int answer = IDYES;
+        if (const auto record = MsiCreateRecord(1)) {
+            MsiRecordSetStringW(record, 0, L"[1]");
+            MsiRecordSetStringW(record, 1, L"FocusGuard is installed. Open it now to set your password and create your first profile?");
+            answer = MsiProcessMessage(install, static_cast<INSTALLMESSAGE>(INSTALLMESSAGE_USER | MB_YESNO | MB_ICONQUESTION), record);
+            MsiCloseHandle(record);
+        }
+        if (answer == IDYES)
+            ShellExecuteW(nullptr, L"open", executable.c_str(), nullptr, directory.c_str(), SW_SHOWNORMAL);
+    } catch (...) {}
+    return ERROR_SUCCESS;
 }

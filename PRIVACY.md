@@ -21,7 +21,13 @@ The desktop app keeps your profiles, rules, schedules and statistics in local fi
 
 ## Network access
 
-FocusGuard has no telemetry, analytics, advertising or update checks. It makes no network requests of its own. Its firewall and browser-policy features only restrict traffic.
+FocusGuard has no telemetry, analytics or advertising. Its firewall and browser-policy features only restrict traffic.
+
+The only network request FocusGuard can make on its own is the **optional update check**, and it is **off by default**:
+
+- It runs when you choose **Help > Check for updates**, or automatically once a day only if you turn on `general.check_for_updates` in Settings > General.
+- It asks GitHub's public API (`api.github.com`) for the latest FocusGuard release. The request contains only a fixed `User-Agent: FocusGuard-UpdateCheck/1.0`; no identifier, settings, rules or usage data is sent. As with any web request, GitHub sees your IP address ([GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
+- It never downloads or installs anything. When a newer version exists, it offers to open the release page in your browser.
 
 ## Contact
 

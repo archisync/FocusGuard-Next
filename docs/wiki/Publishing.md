@@ -38,7 +38,7 @@ A signature shows your verified name in the UAC prompt and in **Properties > Dig
 | **Azure Artifact Signing** (formerly Trusted Signing) ([learn.microsoft.com](https://learn.microsoft.com/azure/trusted-signing/)) | Monthly subscription | Your verified name or company | Cheap and well supported by signtool. Availability for individuals is limited to certain countries, so check eligibility first. |
 | **Commercial OV/EV certificate** (DigiCert, Sectigo, GlobalSign, SSL.com…) | Highest | Your name or company | Since 2023 the private key must live on a hardware token or cloud HSM, so a plain `.pfx` file is no longer issued. EV no longer gives instant SmartScreen reputation. |
 
-For a solo open-source author, the usual choices are **SignPath Foundation** (free, but needs a CI build) or **Certum Open Source** (inexpensive, signs anything on your PC). If you have a company and live in a supported country, **Azure Artifact Signing** is the simplest.
+FocusGuard uses the [PolyForm Strict License](../../LICENSE.md), which is source-available but not an OSI-approved open-source license. That rules out **SignPath Foundation** and **Certum Open Source**, which both require an open-source license. For a solo author the practical choices are a standard **Certum** code-signing certificate or **Azure Artifact Signing** (if it is available in your country); a company can also use a commercial OV certificate.
 
 ### Signing with compile.bat
 
@@ -172,7 +172,7 @@ This builds as usual, then runs `web-ext sign --channel unlisted` on the product
 2. Upload the unsigned production XPI from `compile-fg\<version>\`. The code is not minified, so no separate source upload is needed.
 3. Fill in the listing:
    - name, summary, a description that says the add-on requires the FocusGuard Windows app, category *Privacy & Security* or *Productivity*, screenshots and a support link (GitHub issues);
-   - a license that matches your repository license;
+   - a license: FocusGuard is not open source, so choose AMO's **All Rights Reserved** or custom-license option and link to the PolyForm Strict terms in `LICENSE.md`;
    - a **privacy policy**, because the manifest declares `browsingActivity` in `data_collection_permissions`; state that browsing data goes only to the local FocusGuard program;
    - reviewer notes explaining `nativeMessaging`, so reviewers know why the add-on cannot work alone.
 4. Submit. After approval, the listing shows your developer name, and Firefox keeps the add-on updated.

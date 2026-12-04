@@ -11,8 +11,9 @@
 ![Native Win32](https://img.shields.io/badge/UI-native%20Win32-0284C7)
 ![Offline](https://img.shields.io/badge/telemetry-none-059669)
 ![Browsers](https://img.shields.io/badge/browsers-Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-0284C7)
+[![License: PolyForm Strict 1.0.0](https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-64748B)](LICENSE.md)
 
-[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [How it works](#how-it-works) · [Build](#build-from-source) · [Docs](#documentation)
+[Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [How it works](#how-it-works) · [Build](#build-from-source) · [Docs](#documentation) · [License](#license)
 
 <img src="docs/images/light-profiles.png" width="860" alt="FocusGuard profiles page in the light theme">
 
@@ -22,7 +23,7 @@
 
 FocusGuard is a C++20 focus manager for x64 Windows. Enforcement lives in a **SYSTEM service**, not the window you can close. Website rules apply **before VPN and proxy routing**. Locked and Hard Mode have **no pause button**. The desktop app is plain Win32 and COMCTL with custom flat painting. It has no web runtime, no .NET and no WinUI, so it starts instantly and stays small.
 
-Everything stays on your machine. FocusGuard has no account, no cloud and no telemetry. See [PRIVACY.md](PRIVACY.md).
+Everything stays on your machine. FocusGuard has no account, no cloud and no telemetry. The only optional network request is an update check, which is off by default. See [PRIVACY.md](PRIVACY.md).
 
 ## Features
 
@@ -82,6 +83,7 @@ Everything stays on your machine. FocusGuard has no account, no cloud and no tel
 - Light and dark themes that follow Windows, with a sky-blue accent.
 - Flat buttons, toggle switches, owner-drawn drop-downs and menus with icons, and keyboard-first navigation.
 - Tray mode, notifications and portable or encrypted backups.
+- Opt-in update check (**Help > Check for updates**). It only links to the release page and never installs anything by itself.
 
 </td>
 </tr>
@@ -123,8 +125,8 @@ Everything stays on your machine. FocusGuard has no account, no cloud and no tel
    ```powershell
    Get-FileHash .\FocusGuard-<version>-Setup.msi -Algorithm SHA256
    ```
-3. **Run the MSI** as the Windows account that will manage FocusGuard, and approve elevation.
-4. **Open FocusGuard** from the Start menu and choose a password (at least 8 characters).
+3. **Run the MSI** as the Windows account that will manage FocusGuard, and approve elevation. When it finishes, it asks whether to open FocusGuard.
+4. **Choose a password** in FocusGuard (at least 8 characters). You can also open the app later from the Start menu.
 
    > [!WARNING]
    > There is no password recovery. The optional hint is stored as plain text.
@@ -222,6 +224,10 @@ Releases are built and tested locally with `compile-fg\compile.bat` and uploaded
 
 Unit tests and installer smoke checks never install services, change machine policies or close your programs. See [implementation and verification](docs/IMPLEMENTATION.md).
 
+## License
+
+FocusGuard is **source-available**, not open source: it uses the [PolyForm Strict License 1.0.0](LICENSE.md). You may read the code and use the app for personal or other non-commercial purposes. Modifying it, reusing the code, redistributing it and commercial use are not allowed without written permission from the repository owner. Contact [archisync on GitHub](https://github.com/archisync) for commercial or other uses. Third-party components keep their own licenses ([notices](THIRD_PARTY_NOTICES.md)).
+
 ## Documentation
 
 | Guide | Covers |
@@ -252,5 +258,5 @@ tests              Core, backups, browser rules and guard, HTTP, UI, assets, MSI
 ---
 
 <div align="center">
-<sub>Less noise. More intention. · Third-party components: <a href="THIRD_PARTY_NOTICES.md">notices</a> · <a href="PRIVACY.md">Privacy</a></sub>
+<sub>Less noise. More intention. · <a href="LICENSE.md">License</a> · Third-party components: <a href="THIRD_PARTY_NOTICES.md">notices</a> · <a href="PRIVACY.md">Privacy</a></sub>
 </div>

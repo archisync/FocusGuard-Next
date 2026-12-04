@@ -12,7 +12,7 @@ inline bool pauseOrOverrideSetting(const std::string& key) {
 }
 inline SettingSupport settingSupport(const std::string& key) {
     static const std::set<std::string> editable{
-        "general.minimize_to_tray", "general.start_with_windows", "general.start_minimized",
+        "general.minimize_to_tray", "general.start_with_windows", "general.start_minimized", "general.check_for_updates",
         "ui.theme", "ui.accent_color", "ui.font_size_scale", "ui.sidebar_width", "ui.tray_icon_style",
         "ui.show_status_bar", "ui.show_toolbar", "ui.compact_mode", "ui.window_opacity",
         "web.blocking_enabled", "web.block_incognito_extra", "web.log_blocked_requests", "web.dns_refresh_interval", "web.dns_block_enabled", "web.override_duration",

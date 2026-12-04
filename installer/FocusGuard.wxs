@@ -119,6 +119,12 @@
     <Binary Id="CustomActions" SourceFile="$(var.BinDir)\FocusGuardCA.dll" />
     <CustomAction Id="AuthorizeRemoval" BinaryRef="CustomActions" DllEntry="AuthorizeRemoval" Execute="immediate" Return="check" />
     <CustomAction Id="PrepareRemoval" BinaryRef="CustomActions" DllEntry="PrepareRemoval" Execute="deferred" Impersonate="no" Return="check" />
+    <!-- After a successful interactive install or upgrade, ask whether to open the app.
+         Runs in the user's client process; silent installs (/qn) never reach it. -->
+    <CustomAction Id="OfferLaunch" BinaryRef="CustomActions" DllEntry="OfferLaunch" Execute="immediate" Return="ignore" />
+    <InstallUISequence>
+      <Custom Action="OfferLaunch" After="ExecuteAction" Condition="NOT Installed AND NOT (REMOVE~=&quot;ALL&quot;)" />
+    </InstallUISequence>
     <InstallExecuteSequence>
       <Custom Action="AuthorizeRemoval" Before="InstallInitialize" Condition="Installed AND (REMOVE~=&quot;ALL&quot; OR REINSTALL)" />
       <Custom Action="PrepareRemoval" Before="StopServices" Condition="Installed AND (REMOVE~=&quot;ALL&quot; OR REINSTALL)" />

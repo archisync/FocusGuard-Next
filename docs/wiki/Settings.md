@@ -13,6 +13,7 @@ The key column is useful when inspecting an exported backup. Boolean values are 
 | `general.start_with_windows` | true | Adds/removes the desktop app's Windows Run entry. The helper and watchdog respect this desktop-launch preference. The engine still starts with Windows to enforce scheduled rules. |
 | `general.start_minimized` | true | Hides an automatic desktop launch in the tray. A manual launch opens the window. |
 | `general.minimize_to_tray` | true | Closing hides the desktop in the tray. The Minimize button uses ordinary taskbar minimization. Neither action pauses service enforcement. |
+| `general.check_for_updates` | false | Opt-in. When true, the desktop app asks GitHub for the latest release one minute after it starts and then once a day, and shows a notification once per new version. It never downloads or installs anything. **Help > Check for updates** works whether or not this is on. See [PRIVACY.md](../../PRIVACY.md#network-access). |
 | `general.language` | en-US | Read-only in this build because only English resources are supplied. |
 | `general.password_hint` | empty | Managed through password setup/change. Plain text. |
 | `general.first_run_complete` | managed | Setup status owned by the application. |

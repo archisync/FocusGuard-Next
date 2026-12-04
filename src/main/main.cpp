@@ -36,6 +36,7 @@
 #include "constants.h"
 #include "settings.h"
 #include "notifications.h"
+#include "updates.h"
 
 // This process is deliberately unprivileged. All state and policy decisions are
 // made by the service; even destructive-looking UI actions use the same RPC API.
@@ -49,6 +50,7 @@ constexpr UINT WM_RPC = WM_APP + 1, WM_TRAY = WM_APP + 2;
 constexpr UINT WM_TIME_WINDOWS_CHANGED = WM_APP + 3;
 constexpr UINT WM_ALLOW_MULTIPLE_INSTANCES = WM_APP + 4;
 constexpr UINT WM_REBUILD_CONTROLS = WM_APP + 5;
+constexpr UINT WM_UPDATE_RESULT = WM_APP + 6;   // lParam: fg::UpdateInfo* owned by the receiver
 constexpr wchar_t kWindowClass[] = L"FocusGuard.Main.Window";
 constexpr wchar_t kFormClass[] = L"FocusGuard.Modal.Form";
 #ifdef FG_TEST_BUILD
@@ -614,7 +616,7 @@ enum Commands {
     TestRefresh,TestPing,TestHTTP,TestHTTPS,TestReset,TestStopSchedules,TestClear,TestServiceStop,TestServiceRestart,TestUninstall,TestNotification,Override,
     Search=1300,SecondarySearch,MainList,OtherList,Filter,ProfileFilter,DateFilter,
     NavBase=2000,ProfileBase=3000,SettingsBase=4000,TrayOpen=5000,TrayExit,TrayQuickSocial,TrayFocus,TrayPause15,TrayPause60,
-    FirstRunSetup=6000,MenuBase=6100,CopyRow=6200
+    FirstRunSetup=6000,MenuBase=6100,CopyRow=6200,CheckUpdates=6300
 };
 // Header command bar: File, Profiles, Tools, View and Help open the same menus a
 // classic menu bar would, drawn to match the rest of the window.
@@ -640,7 +642,7 @@ wchar_t commandIcon(int id){
     case OverviewTab:case TrayOpen:return Icon::Open;case TrayFocus:return Icon::Play;
     case SettingsNav:case NavBase+4:return Icon::Settings;case NavBase:return Icon::Profiles;case NavBase+1:return Icon::Calendar;
     case NavBase+2:return Icon::Chart;case NavBase+3:return Icon::History;case NavBase+5:return Icon::Bug;
-    case About:return Icon::Info;case FirstRunSetup:return Icon::Home;
+    case About:return Icon::Info;case CheckUpdates:return Icon::Import;case FirstRunSetup:return Icon::Home;
     default:return 0;
     }
 }
@@ -687,6 +689,8 @@ struct App {
     Form* overrideForm=nullptr;
     bool trayMenuOpen=false;
     bool buildPending=false,rebuilding=false,updatingLists=false;
+    // Opt-in update check (general.check_for_updates); manual checks run on request.
+    bool updateRunning=false,updateManual=false;ULONGLONG updateStarted=GetTickCount64(),lastAutoUpdateCheck=0;std::wstring updateAvailable;
     std::array<int,4> builtView{-1,-1,-1,-1};
     Json statistics=Json::object();int statsPeriod=0,statsProfileId=0;bool statsPending=false;
     std::wstring statsError;Clock::time_point statisticsRefresh{},hardReceived{};
@@ -751,6 +755,7 @@ struct App {
         if(changed&&!modal)build();InvalidateRect(hwnd,nullptr,TRUE);}
     bool ownsNotifications(){if(notificationOwner)return true;if(!notificationMutex)return primaryInstance;DWORD result=WaitForSingleObject(notificationMutex,0);notificationOwner=result==WAIT_OBJECT_0||result==WAIT_ABANDONED;return notificationOwner;}
     void balloon(const std::wstring&title,const std::wstring&body);
+    void checkForUpdates(bool manual);void updateResult(fg::UpdateInfo info);void autoUpdateCheck();
     void openMenu(int index);int trackMenu(HMENU menu,int x,int y,UINT align=0);void listMenu(HWND source);void copyRow(HWND source)const;int hitItem(int x,int y)const;
     void trayMenu();
     void requestStatistics(bool force=false);void updateTray();void notifyChanges(const Json& previous);void applyPreferences();
@@ -895,6 +900,7 @@ void App::rebuildControls(){
         if(settingsTab==8){
             button(L"Change password",ChangePassword,x,418,172,false,!readonly());button(L"Export backup",BackupExport,x+184,418,153,false,connected);button(L"Restore backup",BackupImport,x+349,418,159,false,!readonly());
             if(!hard())button(fg::TestBuild?L"Uninstall test build":L"Uninstall FocusGuard",TestUninstall,x,470,181,false,canUninstall());
+            if(*FG_UPDATE_REPO)button(updateRunning?L"Checking…":L"Check for updates",CheckUpdates,x+cw-190,318,190,!updateAvailable.empty(),!updateRunning);
         }else{
             button(L"Edit setting",SettingsEdit,width-159,175,127,false,false);
             int top=229;
@@ -1012,6 +1018,47 @@ void App::requestStatistics(bool force){
         statisticsRefresh=Clock::now();if(flag(result,"ok")){statistics=std::move(result);statsError.clear();}else{statistics=Json::object();statsError=str(result,"error",L"Statistics are currently unavailable.");}
         if(page==Page::Statistics){updateLists();InvalidateRect(hwnd,nullptr,FALSE);}
     });
+}
+
+// ---- Opt-in update check ------------------------------------------------------
+// Reads the latest GitHub release on a worker thread and only ever links to the
+// release page; it never downloads or installs anything. Automatic checks run only
+// when general.check_for_updates is on: one minute after start, then once a day.
+void App::checkForUpdates(bool manual){
+    if(!*FG_UPDATE_REPO)return;
+    if(updateRunning){if(manual)updateManual=true;return;}
+    updateRunning=true;updateManual=manual;if(manual)build();
+    HWND target=hwnd;
+    std::thread([target]{
+        auto info=std::make_unique<fg::UpdateInfo>(fg::checkLatestRelease(FG_UPDATE_REPO,FG_VERSION));
+        if(PostMessageW(target,WM_UPDATE_RESULT,0,reinterpret_cast<LPARAM>(info.get())))info.release();
+    }).detach();
+}
+void App::autoUpdateCheck(){
+    if(!*FG_UPDATE_REPO||updateRunning||!connected||setting("general.check_for_updates",L"false")!=L"true")return;
+    const ULONGLONG now=GetTickCount64();
+    if(lastAutoUpdateCheck?now-lastAutoUpdateCheck<24ull*60*60*1000:now-updateStarted<60ull*1000)return;
+    lastAutoUpdateCheck=now;checkForUpdates(false);
+}
+void App::updateResult(fg::UpdateInfo info){
+    const bool manual=updateManual;updateRunning=false;updateManual=false;
+    if(info.ok)updateAvailable=info.newer?info.latest:std::wstring();
+    if(page==Page::Settings&&settingsTab==8)build();
+    if(!info.ok){if(manual)message(hwnd,L"Couldn't check for updates.\n\n"+info.error,true);return;}
+    const std::wstring hardNote=hard()?L"\n\nHard Mode is on, so the new version can be installed after it ends.":L"";
+    if(!info.newer){if(manual)message(hwnd,L"FocusGuard is up to date.\n\nYou have version "+wide(FG_VERSION)+L", the latest release.");return;}
+    if(manual){
+        if(confirm(hwnd,L"FocusGuard "+info.latest+L" is available. You have "+wide(FG_VERSION)+L".\n\nOpen the release page to download it?"+hardNote))
+            ShellExecuteW(hwnd,L"open",info.url.c_str(),nullptr,nullptr,SW_SHOWNORMAL);
+        return;
+    }
+    // Automatic checks announce each new version once, not on every start.
+    wchar_t seen[64]{};DWORD bytes=sizeof(seen);
+    RegGetValueW(HKEY_CURRENT_USER,preferenceKey().c_str(),L"UpdateNotifiedVersion",RRF_RT_REG_SZ,nullptr,seen,&bytes);
+    if(info.latest==seen)return;
+    HKEY key{};if(RegCreateKeyExW(HKEY_CURRENT_USER,preferenceKey().c_str(),0,nullptr,0,KEY_SET_VALUE,nullptr,&key,nullptr)==ERROR_SUCCESS){
+        RegSetValueExW(key,L"UpdateNotifiedVersion",0,REG_SZ,reinterpret_cast<const BYTE*>(info.latest.c_str()),static_cast<DWORD>((info.latest.size()+1)*sizeof(wchar_t)));RegCloseKey(key);}
+    balloon(L"FocusGuard "+info.latest+L" is available",L"Open Help > Check for updates to download it."+hardNote);
 }
 
 void App::balloon(const std::wstring& title,const std::wstring& body){
@@ -1186,7 +1233,8 @@ void App::paint(HDC dc){
 #else
         label(dc,L"A quieter workspace, built for Windows.",box(x,238,cw,30),headingFont,colors.text);
 #endif
-        label(dc,L"FocusGuard "+wide(FG_VERSION)+L"  ·  Windows x64  ·  Native Win32",box(x,324,cw,27),bodyFont,colors.text);
+        label(dc,L"FocusGuard "+wide(FG_VERSION)+L"  ·  Windows x64  ·  Native Win32",box(x,324,cw-210,27),bodyFont,colors.text);
+        if(!updateAvailable.empty())label(dc,L"Version "+updateAvailable+L" is available",box(x,300,cw-210,22),smallFont,colors.accentText);
         label(dc,L"Your profiles and schedule decisions stay on this computer. Privileged operations run in the local service. The test dashboard reports actual enforcement capabilities and limitations.",box(x,360,cw,50),smallFont,colors.muted,DT_LEFT|DT_WORDBREAK);
     }
     if(page==Page::Test){roundBox(dc,x,181,cw,28,colors.accentSoft,colors.accentSoft,5);label(dc,L"TEST BUILD  ·  Protection relaxed  ·  Easy uninstall available",box(x+12,183,cw-24,24),smallFont,colors.amber);}
@@ -1400,6 +1448,7 @@ void App::command(int id){
     case ChangePassword:if(!readonly())passwordChange();break;
     case BackupExport:backup(false);break;case BackupImport:backup(true);break;
     case About:settingsTab=8;navigate(Page::Settings);break;
+    case CheckUpdates:checkForUpdates(true);break;
     case TestRefresh:rpc->call("snapshot",Json::object(),[this](Json r){applySnapshot(std::move(r),latency);});break;
     case TestHTTP:case TestHTTPS:{auto health=snapshot.value("health",Json::object());if(id==TestHTTPS&&!flag(health,"proxy_https")){message(hwnd,L"HTTPS interception and a TLS block-page server are unavailable in this build.\n\nThe HTTP button opens a local block-page preview. WFP enforcement status is shown separately in this dashboard.");break;}if(id==TestHTTP&&!flag(health,"proxy_http")){message(hwnd,L"The HTTP block-page server is not listening. Check the service health status.",true);break;}std::wstring url=(id==TestHTTP?L"http://127.0.0.1:":L"https://localhost:")+std::to_wstring(id==TestHTTP?fg::HttpPort:fg::HttpsPort)+L"/";ShellExecuteW(hwnd,L"open",url.c_str(),nullptr,nullptr,SW_SHOWNORMAL);break;}
     case TestPing:{
@@ -1492,6 +1541,7 @@ HMENU makeMenu(){
 #ifdef FG_TEST_BUILD
     AppendMenuW(view,MF_STRING,NavBase+5,L"Test dashboard");
 #endif
+    if(*FG_UPDATE_REPO)AppendMenuW(help,MF_STRING,CheckUpdates,L"Check for updates…");
     AppendMenuW(help,MF_STRING,About,L"About FocusGuard");AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(file),L"&File");AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(profiles),L"&Profiles");AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(tools),L"&Tools");AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(view),L"&View");AppendMenuW(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(help),L"&Help");return menu;
 }
 LRESULT CALLBACK windowProc(HWND h,UINT m,WPARAM w,LPARAM l){
@@ -1505,6 +1555,7 @@ LRESULT CALLBACK windowProc(HWND h,UINT m,WPARAM w,LPARAM l){
     case WM_GETMINMAXINFO:{auto mi=reinterpret_cast<MINMAXINFO*>(l);mi->ptMinTrackSize={px(900),px(600)};return 0;}
     case WM_SIZE:if(w!=SIZE_MINIMIZED)a->build();return 0;
     case WM_REBUILD_CONTROLS:a->rebuildControls();return 0;
+    case WM_UPDATE_RESULT:{std::unique_ptr<fg::UpdateInfo> info(reinterpret_cast<fg::UpdateInfo*>(l));if(info)a->updateResult(std::move(*info));return 0;}
     case WM_DPICHANGED:{dpi=HIWORD(w);fonts();auto r=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);a->build();return 0;}
     case WM_SETTINGCHANGE:if(a->setting("ui.theme",L"system")==L"system")a->refreshTheme();return 0;
     case WM_DRAWITEM:drawButton(reinterpret_cast<DRAWITEMSTRUCT*>(l));return TRUE;
@@ -1534,7 +1585,7 @@ LRESULT CALLBACK windowProc(HWND h,UINT m,WPARAM w,LPARAM l){
     case WM_INITMENUPOPUP:{HMENU menu=reinterpret_cast<HMENU>(w);for(int id:{ImportProfile,BackupImport,ChangePassword})EnableMenuItem(menu,id,MF_BYCOMMAND|(a->readonly()?MF_GRAYED:MF_ENABLED));EnableMenuItem(menu,NewProfile,MF_BYCOMMAND|(!a->connected||a->locked()?MF_GRAYED:MF_ENABLED));EnableMenuItem(menu,TrayExit,MF_BYCOMMAND|(a->hard()?MF_GRAYED:MF_ENABLED));EnableMenuItem(menu,6000,MF_BYCOMMAND|(!a->connected||!flag(a->snapshot,"first_run")?MF_GRAYED:MF_ENABLED));return 0;}
     case WM_RPC:{std::unique_ptr<Reply> reply(reinterpret_cast<Reply*>(l));if(reply->snapshot)a->applySnapshot(std::move(reply->data),reply->latency);else if(reply->callback)reply->callback(std::move(reply->data));return 0;}
     case WM_ALLOW_MULTIPLE_INSTANCES:return a->setting("advanced.allow_multiple_instances",cachedPreference(L"AllowMultipleInstances",false)?L"true":L"false")==L"true";
-    case WM_TIMER:if(w==1){RECT r=box(0,a->height-33,a->width,33);InvalidateRect(h,&r,FALSE);r=box(a->sidebar,0,a->width-a->sidebar,72);InvalidateRect(h,&r,FALSE);if(a->hard()&&(a->page==Page::Profiles||(a->page==Page::Profile&&a->profileTab==0))){r=box(a->sidebar+32,a->page==Page::Profiles?181:239,a->width-a->sidebar-64,100);InvalidateRect(h,&r,FALSE);}a->updateTray();}return 0;
+    case WM_TIMER:if(w==1){RECT r=box(0,a->height-33,a->width,33);InvalidateRect(h,&r,FALSE);r=box(a->sidebar,0,a->width-a->sidebar,72);InvalidateRect(h,&r,FALSE);if(a->hard()&&(a->page==Page::Profiles||(a->page==Page::Profile&&a->profileTab==0))){r=box(a->sidebar+32,a->page==Page::Profiles?181:239,a->width-a->sidebar-64,100);InvalidateRect(h,&r,FALSE);}a->updateTray();a->autoUpdateCheck();}return 0;
     case WM_TRAY:{UINT event=LOWORD(l);if(event==WM_CONTEXTMENU||event==WM_RBUTTONUP)a->trayMenu();else if(event==NIN_SELECT||event==NIN_KEYSELECT||event==WM_LBUTTONDBLCLK){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);}return 0;}
     case WM_CLOSE:if(a->setting("general.minimize_to_tray",L"true")==L"true"||a->hard())ShowWindow(h,SW_HIDE);else a->command(TrayExit);return 0;
     case WM_QUERYENDSESSION:return TRUE;

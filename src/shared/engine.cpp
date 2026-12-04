@@ -60,7 +60,7 @@ std::string ruleTable(const std::string& target) {
 void booleans(Json& row,std::initializer_list<const char*> names) { for(const auto* key:names) if(row.contains(key)) row[key]=row[key].get<int>()!=0; }
 Json defaultSettings() {
     return {
-        {"general.language","en-US"},{"general.start_with_windows","true"},{"general.start_minimized","true"},{"general.minimize_to_tray","true"},
+        {"general.language","en-US"},{"general.check_for_updates","false"},{"general.start_with_windows","true"},{"general.start_minimized","true"},{"general.minimize_to_tray","true"},
         {"ui.theme","system"},{"ui.accent_color","#0284C7"},{"ui.font_size_scale","1.0"},{"ui.sidebar_width","200"},{"ui.show_status_bar","true"},{"ui.show_toolbar","true"},{"ui.compact_mode","false"},{"ui.tray_icon_style","color"},{"ui.window_opacity","1.0"},
         {"web.blocking_enabled","true"},{"web.block_page_theme","system"},{"web.block_page_show_timer","true"},{"web.block_page_show_quote","true"},{"web.block_page_custom_message",""},{"web.block_page_show_profile","true"},{"web.dns_block_enabled","true"},{"web.dns_refresh_interval","60"},{"web.log_blocked_requests","true"},{"web.override_duration","900"},{"web.block_incognito_extra","false"},
         {"app.blocking_enabled","true"},{"app.detection_method","wmi_primary"},{"app.polling_interval_ms","500"},{"app.show_block_screen","true"},{"app.block_screen_fullscreen","true"},{"app.block_screen_opacity","0.95"},{"app.block_screen_color","#0C1A2B"},{"app.block_screen_show_timer","true"},{"app.block_screen_show_quote","true"},{"app.block_screen_custom_text",""},{"app.default_cooldown_seconds","30"},{"app.kill_child_processes","true"},{"app.override_duration","900"},{"app.log_kills","true"},
