@@ -151,7 +151,7 @@ int wmain(int argc,wchar_t** argv) {
     const std::wstring expected = L"chrome-extension://" + fg::widen(FG_CHROME_EXTENSION_ID) + L"/";
     const std::string storeId = FG_CHROME_STORE_ID;
     const std::wstring storeOrigin = storeId.empty() ? std::wstring{} : L"chrome-extension://" + fg::widen(storeId) + L"/";
-    const std::wstring firefoxId=fg::TestBuild?L"focusguard-test@focusguard.local":L"focusguard@focusguard.local";
+    const std::wstring firefoxId=fg::TestBuild?L"focusguard-test@focusguard.local":L"focusguardmain@focusguard.local";
     if(argc>=2&&argv[1]==expected) {
         launchingExtension=FG_CHROME_EXTENSION_ID;launchingFamily="chromium";
     } else if(argc>=2&&!storeOrigin.empty()&&argv[1]==storeOrigin) {

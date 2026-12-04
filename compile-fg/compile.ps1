@@ -4,19 +4,19 @@
 # folders), bumps the version when the source changed, builds and tests both variants, and collects
 #   compile-fg\<version>\  FocusGuard-<version>-Setup.msi              production installer
 #                          FocusGuard-Test-<version>-Setup.msi         test installer (separate service and data)
-#                          FocusGuard-Chrome-<version>.crx             signed Chromium companion (production ID)
-#                          FocusGuard-Chrome-Test-<version>.crx        signed Chromium companion (test ID)
-#                          FocusGuard-Chrome-<version>-WebStore.zip    upload for the Chrome Web Store
+#                          FocusGuard-Chromium-<version>.crx            signed Chromium companion (production ID)
+#                          FocusGuard-Chromium-Test-<version>.crx       signed Chromium companion (test ID)
 #                          FocusGuard-Firefox-<version>[-unsigned].xpi Firefox / LibreWolf companion
-#                          FocusGuard-Firefox-Test-<version>-unsigned.xpi
-#                          SHA256SUMS.txt, README.txt
+#                          FocusGuard-Firefox-Test-<version>[-unsigned].xpi
+#                          SHA256SUMS.txt, README.txt, RELEASE-NOTES.md
 #
 # Version: CMakeLists.txt "project(FocusGuard VERSION 1.1.x)". The last number goes up by one whenever any
 # file in the repository changed since the last successful build (a fingerprint is kept in build-state.json).
 #
 # Options:  -NoBump        never change the version       -Bump        always increase it
 #           -SkipTests     skip CTest (not for releases)   -NoExtensions  installers only
-#           -ProdOnly / -TestOnly  build one variant        -SignFirefox  submit the XPI to Mozilla for signing
+#           -ProdOnly / -TestOnly  build one variant        -SignFirefox  require Mozilla signing
+#           Mozilla.txt automatically enables Firefox signing for the selected variants.
 #           -Redetect      forget the remembered tool paths in paths.ini and search again
 param([switch]$NoBump, [switch]$Bump, [switch]$SkipTests, [switch]$ProdOnly, [switch]$TestOnly, [switch]$NoExtensions,
       [switch]$SignFirefox, [switch]$Redetect)
@@ -32,11 +32,16 @@ if ($NoBump -and $Bump) { throw 'Choose either -NoBump or -Bump, not both.' }
 $variants = @()
 if (-not $TestOnly) { $variants += 'prod' }
 if (-not $ProdOnly) { $variants += 'test' }
+$releaseAssets = Join-Path $PSScriptRoot 'release-assets.py'
+$amoFile = Join-Path $PSScriptRoot 'Mozilla.txt'
+$useAmoFile = Test-Path -LiteralPath $amoFile -PathType Leaf
+$signCompanions = -not $NoExtensions -and ($SignFirefox -or $useAmoFile)
 
 trap {
     Write-Host ''
     Write-Host "BUILD FAILED: $($_.Exception.Message)" -ForegroundColor Red
     if (Get-Command Restore-Version -ErrorAction SilentlyContinue) { Restore-Version }
+    if ($buildLock) { $buildLock.Dispose() }
     exit 1
 }
 
@@ -59,6 +64,13 @@ function Get-ToolOutput([string]$exe, [string[]]$arguments) {
     try { $out = & $exe @arguments 2>&1 | Out-String } catch { $out = '' } finally { $ErrorActionPreference = $previous }
     return "$out".Trim()
 }
+
+# Keep the shared build directories and version update exclusive to this process.
+$buildRoot = Join-Path $repo 'build'
+New-Item -ItemType Directory -Force -Path $buildRoot | Out-Null
+try {
+    $buildLock = [IO.File]::Open((Join-Path $buildRoot 'compile.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+} catch [IO.IOException] { throw 'Another FocusGuard build is using the build directory.' }
 
 # ------------------------------------------------------------------ remembered tool paths (paths.ini)
 $paths = [ordered]@{}
@@ -167,6 +179,29 @@ if (-not $paths.Contains('TimestampUrl')) { $paths['TimestampUrl'] = 'http://tim
 foreach ($optional in @('SignCertThumbprint', 'SignPfx', 'ChromeStoreId')) { if (-not $paths.Contains($optional)) { $paths[$optional] = '' } }
 Save-Paths
 
+if ($signCompanions) {
+    if (-not $webExt) { throw 'Firefox signing needs web-ext (add WebExt=<path to web-ext.js> to paths.ini).' }
+    if ($useAmoFile) {
+        $lines = [IO.File]::ReadAllLines($amoFile)
+        if ($lines.Count -lt 4) { throw 'Mozilla.txt needs the JWT issuer on line 2 and the JWT secret on line 4.' }
+        $amoIssuer = $lines[1].Trim()
+        $amoSecret = $lines[3].Trim()
+        Remove-Variable lines
+    } else {
+        $storedAmo = Join-Path $keyDir 'amo-credentials.dpapi'
+        if (-not (Test-Path -LiteralPath $storedAmo -PathType Leaf)) {
+            throw '-SignFirefox needs Mozilla.txt or the credentials stored by save-secret.ps1 -Amo.'
+        }
+        $securePair = ([IO.File]::ReadAllText($storedAmo).Trim() | ConvertTo-SecureString)
+        $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePair)
+        try { $amoIssuer, $amoSecret = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer).Trim() -split '\r?\n', 2 }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer) }
+    }
+    if ($amoIssuer -cnotmatch '^user:\d+:\d+$' -or $amoSecret -notmatch '^[a-f0-9]{64}$') {
+        throw 'Check the Mozilla JWT issuer and secret. Mozilla.txt uses lines 2 and 4.'
+    }
+}
+
 # ------------------------------------------------------------------ version
 $cmakeLists = Join-Path $repo 'CMakeLists.txt'
 $originalCmake = [IO.File]::ReadAllText($cmakeLists)
@@ -192,7 +227,7 @@ function Get-SourceFingerprint {
     }
     $sha = [Security.Cryptography.SHA256]::Create()
     $lines = foreach ($name in ($list | Sort-Object -Unique)) {
-        if ($name -match '^compile-fg/(build-state\.json|build-history\.log|paths\.ini)$') { continue }
+        if ($name -match '^compile-fg/(build-state\.json|build-history\.log|paths\.ini|Mozilla\.txt)$') { continue }
         $full = Join-Path $repo $name
         if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
         $bytes = [IO.File]::ReadAllBytes($full)
@@ -225,11 +260,26 @@ elseif ($Bump -or $changed) {
     $version = $current
     Write-Note "No source change since $current was built; rebuilding the same version."
 }
-$releaseDir = Join-Path $PSScriptRoot $version
+$destination = Join-Path $PSScriptRoot $version
+$stage = Join-Path $buildRoot 'compile-stage'
+if ((Get-Item -LiteralPath $buildRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    throw 'The build directory must be inside the FocusGuard checkout.'
+}
+if (Test-Path -LiteralPath $stage) {
+    if ((Get-Item -LiteralPath $stage).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw 'The compile-stage directory must be inside the FocusGuard build directory.'
+    }
+    Remove-Item -LiteralPath $stage -Recurse -Force
+}
+$releaseDir = Join-Path $stage 'release'
 New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
-$stage = Join-Path $repo 'build\compile-stage'
-if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
+if (Test-Path -LiteralPath $destination) {
+    if ((Get-Item -LiteralPath $destination).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw 'The release directory must be inside compile-fg.'
+    }
+    # Preserve the other variant when rebuilding only part of a release.
+    Get-ChildItem -LiteralPath $destination -Force | Copy-Item -Destination $releaseDir -Recurse -Force
+}
 
 # ------------------------------------------------------------------ code signing (optional)
 $signArgs = $null
@@ -297,7 +347,7 @@ foreach ($variant in $variants) {
     $msi = Join-Path $buildDir $msiName
     Invoke-Tool "$label MSI" $wixExe @('build', (Join-Path $repo 'installer\FocusGuard.wxs'), '-arch', 'x64',
         '-d', "BinDir=$buildDir", '-d', "SourceDir=$repo", '-d', "Version=$version", '-d', "TestBuild=$(if ($isTest) { 'true' } else { 'false' })", '-o', $msi)
-    Invoke-Tool "$label MSI check" $pythonExe @((Join-Path $repo 'tests\installer_smoke.py'), $msi)
+    Invoke-Tool "$label MSI check" $pythonExe @((Join-Path $repo 'tests\installer_smoke.py'), $msi, $version)
     Invoke-Sign @($msi)
     Copy-Item -LiteralPath $msi -Destination (Join-Path $releaseDir $msiName) -Force
     Write-Ok $msiName
@@ -305,30 +355,27 @@ foreach ($variant in $variants) {
 }
 
 # ------------------------------------------------------------------ browser companions
+$firefoxPackages = @()
 if (-not $NoExtensions) {
     $packer = Join-Path $PSScriptRoot 'pack-extension.mjs'
     foreach ($variant in $variants) {
         $isTest = $variant -eq 'test'
         $suffix = if ($isTest) { '-Test' } else { '' }
-        Write-Step ("Chrome companion" + $(if ($isTest) { ' (test)' } else { '' }))
+        Write-Step ("Chromium companion" + $(if ($isTest) { ' (test)' } else { '' }))
         # A clean copy without the other variant's manifest.
         $chrome = Join-Path $stage "chrome-$variant"
         Copy-Item -LiteralPath (Join-Path $built[$variant] 'browser-extension') -Destination $chrome -Recurse -Force
         Remove-Item -LiteralPath (Join-Path $chrome 'manifest.test.json') -Force -ErrorAction SilentlyContinue
         $stamped = (Get-Content (Join-Path $chrome 'manifest.json') -Raw | ConvertFrom-Json).version
-        if ($stamped -ne $version) { throw "Chrome companion version $stamped differs from $version" }
+        if ($stamped -ne $version) { throw "Chromium companion version $stamped differs from $version" }
         $key = Join-Path $keyDir "chrome-$variant.pem"
         if (Test-Path $key) {
-            $crx = Join-Path $releaseDir "FocusGuard-Chrome$suffix-$version.crx"
+            $crx = Join-Path $releaseDir "FocusGuard-Chromium$suffix-$version.crx"
             Invoke-Tool 'CRX packaging' $nodeExe @($packer, 'crx', $chrome, $key, $crx)
             Invoke-Tool 'CRX verification' $nodeExe @($packer, 'verify', $crx)
         } else {
             Write-Warn "No CRX: signing key $key is missing. Restore it from your backup (the extension ID depends on it)."
         }
-        if (-not $isTest) {
-            Invoke-Tool 'Web Store zip' $nodeExe @($packer, 'store', $chrome, (Join-Path $releaseDir "FocusGuard-Chrome-$version-WebStore.zip"))
-        }
-
         Write-Step ("Firefox companion" + $(if ($isTest) { ' (test)' } else { '' }))
         $firefoxOut = Join-Path $stage "firefox-$variant"
         Invoke-Tool 'Firefox packaging' $pythonExe @((Join-Path $repo 'scripts\package-firefox.py'), '--variant', $variant, '--version', $version, '--output', $firefoxOut)
@@ -336,57 +383,60 @@ if (-not $NoExtensions) {
         if ($webExt) {
             Invoke-Tool 'Firefox lint' $nodeExe @($webExt, 'lint', '--source-dir', $source, '--self-hosted', '--no-config-discovery', '--no-input')
         }
-        $unsigned = Get-ChildItem $firefoxOut -Filter '*-unsigned.xpi' | Select-Object -First 1
-        Copy-Item -LiteralPath $unsigned.FullName -Destination (Join-Path $releaseDir "FocusGuard-Firefox$suffix-$version-unsigned.xpi") -Force
-        Write-Ok "FocusGuard-Firefox$suffix-$version-unsigned.xpi"
-
-        if ($SignFirefox -and -not $isTest) {
-            if (-not $webExt) { throw '-SignFirefox needs web-ext (add WebExt=<path to web-ext.js> to paths.ini).' }
-            $amo = Join-Path $keyDir 'amo-credentials.dpapi'
-            if (-not (Test-Path $amo)) { throw "-SignFirefox needs $amo (run compile-fg\save-secret.ps1 -Amo)." }
-            $pair = ((Get-Content $amo -Raw).Trim() | ConvertTo-SecureString)
-            $text = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pair))
-            $env:WEB_EXT_API_KEY, $env:WEB_EXT_API_SECRET = $text -split "`n", 2
-            try {
-                $signed = Join-Path $firefoxOut 'signed'
-                Invoke-Tool 'Mozilla signing (unlisted)' $nodeExe @($webExt, 'sign', '--channel', 'unlisted', '--source-dir', $source,
-                    '--artifacts-dir', $signed, '--approval-timeout', '1200000', '--no-config-discovery', '--no-input')
-                $xpi = Get-ChildItem $signed -Filter '*.xpi' | Select-Object -First 1
-                Copy-Item -LiteralPath $xpi.FullName -Destination (Join-Path $releaseDir "FocusGuard-Firefox-$version.xpi") -Force
-                Write-Ok "FocusGuard-Firefox-$version.xpi (signed by Mozilla)"
-            } finally { Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue }
+        $unsigned = Join-Path $firefoxOut "FocusGuard-Firefox-$variant-$version-unsigned.xpi"
+        $firefoxPackages += @{
+            unsigned = $unsigned
+            unsignedRelease = Join-Path $releaseDir "FocusGuard-Firefox$suffix-$version-unsigned.xpi"
+            signed = Join-Path $releaseDir "FocusGuard-Firefox$suffix-$version.xpi"
+            source = $source
         }
     }
 }
 
-# ------------------------------------------------------------------ checksums, notes, history
-$sums = Get-ChildItem $releaseDir -File | Where-Object { $_.Name -notin @('SHA256SUMS.txt', 'README.txt') } | Sort-Object Name | ForEach-Object {
-    '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name
+if ($signCompanions) {
+    Write-Step 'Mozilla signing (unlisted)'
+    $previousIssuer, $previousSecret = $env:WEB_EXT_API_KEY, $env:WEB_EXT_API_SECRET
+    try {
+        $env:WEB_EXT_API_KEY = $amoIssuer
+        $env:WEB_EXT_API_SECRET = $amoSecret
+        foreach ($package in $firefoxPackages) {
+            Invoke-Tool 'Firefox signing' $pythonExe @($releaseAssets, 'sign-firefox', $version,
+                $package.unsigned, $package.signed, $package.source, $nodeExe, $webExt)
+        }
+    } finally {
+        $env:WEB_EXT_API_KEY = $previousIssuer
+        $env:WEB_EXT_API_SECRET = $previousSecret
+        Remove-Variable amoIssuer, amoSecret
+    }
 }
-[IO.File]::WriteAllLines((Join-Path $releaseDir 'SHA256SUMS.txt'), [string[]]$sums, $utf8)
+foreach ($package in $firefoxPackages) {
+    if (Test-Path -LiteralPath $package.signed -PathType Leaf) {
+        if (-not $signCompanions) {
+            Invoke-Tool 'Verify existing signed Firefox package' $pythonExe @($releaseAssets, 'verify-firefox',
+                $version, $package.unsigned, $package.signed)
+        }
+        if (Test-Path -LiteralPath $package.unsignedRelease -PathType Leaf) {
+            Remove-Item -LiteralPath $package.unsignedRelease
+        }
+    } else {
+        Copy-Item -LiteralPath $package.unsigned -Destination $package.unsignedRelease -Force
+    }
+}
+
+# ------------------------------------------------------------------ verify, write checksums and publish the completed release
 $commit = ''
 try { $commit = (& git -C $repo rev-parse --short HEAD 2>$null) } catch { }
-$notes = @"
-FocusGuard $version  (built $(Get-Date -Format 'yyyy-MM-dd HH:mm'), source commit $commit$(if ($script:bumped -or $changed) { ' + local changes' } else { '' }))
+$buildInfo = "built $(Get-Date -Format 'yyyy-MM-dd HH:mm'), source commit $commit$(if ($script:bumped -or $changed) { ' + local changes' })"
+Invoke-Tool 'Release metadata' $pythonExe @($releaseAssets, 'write', $version, $releaseDir, $buildInfo)
 
-FocusGuard-$version-Setup.msi          Production installer. Run it and approve elevation.
-FocusGuard-Test-$version-Setup.msi     Test build: separate service, data and an amber TEST badge.
-FocusGuard-Chrome-$version.crx         Chrome/Edge companion signed with the FocusGuard key (same ID as the
-                                       folder the MSI installs). Windows Chrome only installs CRX files from
-                                       the Chrome Web Store or by policy, so normally load the installed
-                                       "C:\Program Files\FocusGuard\browser-extension" folder instead.
-FocusGuard-Chrome-$version-WebStore.zip  Upload this file in the Chrome Web Store developer dashboard.
-FocusGuard-Firefox-$version*.xpi       Firefox/LibreWolf companion. "-unsigned" files install only in
-                                       Firefox Developer Edition/Nightly/LibreWolf with signing disabled;
-                                       release Firefox needs the Mozilla-signed XPI (compile.bat -SignFirefox).
-SHA256SUMS.txt                         Verify a download:  Get-FileHash <file> -Algorithm SHA256
-"@
-[IO.File]::WriteAllText((Join-Path $releaseDir 'README.txt'), $notes, $utf8)
+Invoke-Tool 'Publish release packages' $pythonExe @($releaseAssets, 'publish', $version, $releaseDir, $destination)
+$script:bumped = $false
+$releaseDir = $destination
 
 # Record the fingerprint only after success, so a failed build retries the same version next time.
 [IO.File]::WriteAllText($stateFile, (@{version = $version; fingerprint = (Get-SourceFingerprint); built = (Get-Date -Format 's')} | ConvertTo-Json), $utf8)
 Add-Content -Path $historyFile -Value ('{0}  v{1}  {2}  {3}{4}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm'), $version, ($variants -join '+'), $commit, $(if ($SkipTests) { '  (tests skipped)' } else { '' }))
-$script:bumped = $false
+$buildLock.Dispose()
 
 Write-Host ''
 Write-Host "FocusGuard $version built successfully:" -ForegroundColor Green

@@ -69,19 +69,19 @@ The earlier Chromium worker used top-level await, which Chrome rejects with **Se
 
 ## Set up Firefox, Firefox Beta or LibreWolf
 
-The MSI installs the native bridge and `browser-extension-firefox` source directory. Firefox release and Beta require a Mozilla-signed XPI for permanent installation. This repository does not contain signing credentials or an approved signed extension. [Mozilla signing requirements](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
+The MSI installs the native bridge and `browser-extension-firefox` source directory. For permanent installation, use the Mozilla-signed XPI that matches the installed MSI. In `about:addons`, open the gear menu, choose **Install Add-on From File**, and select the XPI. In the add-on details, set **Run in Private Windows** to **Allow**. [Mozilla signing requirements](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
 
 For a temporary development test, open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on** and choose `manifest.json` from the installed Firefox companion directory. In `about:addons`, open its details and set **Run in Private Windows** to **Allow**. Confirm the toolbar popup connects before activating rules. Temporary loading ends when the browser exits.
 
-For permanent Firefox or Beta use, follow [Firefox packaging and signing](Firefox-signing.md). The repository provides an unsigned XPI packager, and `compile-fg\compile.bat -SignFirefox` signs it as an unlisted add-on on your own PC. Signing requires your Mozilla credentials and Mozilla acceptance. LibreWolf uses the Firefox companion, but its installed build and extension-loading behavior must be verified locally. FocusGuard does not change signature-enforcement preferences.
+For builds you distribute yourself, follow [Firefox packaging and signing](Firefox-signing.md) to obtain Mozilla signatures for the matching XPIs.
 
-Current manifest names are **FocusGuard Browser Companion** and **FocusGuard Browser Companion - Test**. They omit Mozilla and Firefox trademarks from the add-on display name. If signing rejects an earlier name, regenerate the source/XPI before retrying; a stale `firefox-test-source` directory retains its old manifest. Version 1.1.2 packages retain the corrected names. Keep the add-on ID unchanged and use an unused version if Mozilla reports that the submitted version already exists. Correcting a name does not sign or approve the add-on.
+The production Firefox add-on is **FocusGuard Main Browser Companion**. The test add-on is **FocusGuard Browser Companion - Test**. If you previously installed the production Firefox companion, remove that entry after updating the Windows app, install the current XPI, and allow it to run in private windows.
 
 ## Native bridge identities
 
 | Variant | Chromium extension ID | Firefox add-on ID | Native host name |
 |---|---|---|---|
-| Production | `pijfklmaobggppcbbflfmofaijdcnjgc` | `focusguard@focusguard.local` | `com.focusguard.browser` |
+| Production | `pijfklmaobggppcbbflfmofaijdcnjgc` | `focusguardmain@focusguard.local` | `com.focusguard.browser` |
 | Test | `gfbphghbmacmlmhnjjgjjeghmnbmehae` | `focusguard-test@focusguard.local` | `com.focusguard.browser.test` |
 
 Registry entries under the Google Chrome, Microsoft Edge and Mozilla `NativeMessagingHosts` locations point to installed host manifests. Chrome-family manifests use allowed origins; Firefox manifests use allowed add-on IDs. The host forwards redacted browser policy snapshots, website decisions, blocked-event reports, health heartbeats, the block-page-message save request and a fixed set of website actions: add an exact-host or whole-domain block/allow rule, remove a website rule, start (never pause) a profile and create a profile. The service applies the desktop app's restrictions to each action. It exposes no password access, backups, settings, app rules or arbitrary service command. [Mozilla native messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging)

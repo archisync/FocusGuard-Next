@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="Install FocusGuard and set up browser companions, profiles, schedules, Hard Mode, backups, and more.">
+<meta property="og:title" content="User guide | FocusGuard">
+<meta property="og:description" content="Install FocusGuard and set up browser companions, profiles, schedules, Hard Mode, backups, and more.">
+<meta property="og:type" content="website">
+<title>User guide | FocusGuard</title>
+<link rel="icon" href="assets/focusguard-icon.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="index.html"><img src="assets/focusguard-icon.png" width="31" height="31" alt="">FocusGuard</a>
+<nav class="site-nav" aria-label="Main navigation"><a href="index.html">Overview</a>
+<a href="guide.html" aria-current="page">Guides</a>
+<a href="settings.html">Settings</a>
+<a href="screenshots.html">Screenshots</a>
+<a href="faq.html">FAQ</a></nav>
+<div class="header-actions">
+<a class="android-link" href="https://github.com/archisync/FreeBlocker" aria-label="FreeBlocker for Android on GitHub">
+<span class="android-phone" aria-hidden="true"></span><strong>FreeBlocker</strong><span class="android-label">Android</span></a>
+<a class="header-action" href="downloads.html">Download</a>
+</div>
+</div></header>
+<main id="main"><section class="page-hero"><div class="wrap"><span class="eyebrow">User guide</span>
+<h1>Set up FocusGuard</h1><p>Start with installation and browser permissions. Then build your first profile, schedule focus time, and choose the level of protection you want.</p></div></section>
+<div class="wrap doc-layout"><nav class="doc-nav" aria-label="In this guide"><strong>In this guide</strong><a href="#installation">Installation</a><a href="#first-session">First focus session</a><a href="#profiles">Profiles and rules</a><a href="#browsers">Browser companions</a><a href="#schedules">Schedules</a><a href="#protection">Locked and Hard Mode</a><a href="#statistics">Statistics and logs</a><a href="#backups">Backups and recovery</a><a href="#maintenance">Upgrades and removal</a><a href="#privacy">Privacy and local data</a></nav><div class="prose"><section id="installation">
+<h2>Install FocusGuard on Windows</h2>
+<p>FocusGuard requires x64 Windows 10 version 1903 (build 18362) or newer, or Windows 11. Use the production build for everyday use. The test build is for testing only and uses separate services, settings and files under <code>%ProgramData%\FocusGuard-Test</code>.</p>
+<ol>
+<li>Open <a href="downloads.html">Downloads</a> and get the production Windows MSI.</li>
+<li>Check the <a href="downloads.html#checksums">SHA-256</a> before opening it. Run the installer using the Windows account that will manage FocusGuard and approve Windows elevation.</li>
+<li>Open FocusGuard from the finish screen or Start menu. Choose a password of at least eight characters and an optional hint.</li>
+<li>Set up the appropriate <a href="#browsers">browser companion</a> and private-window access before you activate website rules.</li>
+</ol>
+<aside class="notice warning"><p><strong>Save your password somewhere safe.</strong> This build has no password reset or recovery. The hint is plain text, so keep your password out of it.</p></aside>
+<p>The MSI installs the engine and watchdog as Windows services. Double-clicking an extracted EXE does not register the browser host or install the services. The desktop is the control panel. The installed service keeps enforcing active rules while the desktop is closed or in the tray.</p>
+</section>
+
+<section id="first-session">
+<h2>Try your first focus session</h2>
+<ol>
+<li>Finish browser setup and confirm the companion shows a connected service and private-window access.</li>
+<li>Open <strong>Profiles</strong>, create a profile such as <strong>Deep work</strong>, and open <strong>Website rules</strong>.</li>
+<li>Add a <strong>Domain</strong> block rule for one site you can safely use for the test. Leave the allowlist empty for a simple blocklist session.</li>
+<li>Use <strong>Test a rule</strong> to check the matcher, then activate the profile and try the site in the configured browser. Save your work before testing an application rule or an unconfigured browser.</li>
+<li>When the result matches what you expect, deactivate the profile and add a short schedule. Try Locked or Hard Mode after you’ve tested what the profile will block.</li>
+</ol>
+<figure class="doc-shot"><img src="assets/light-profile-overview.png" width="1459" height="967" loading="lazy" decoding="async" alt="Profile overview with status, website rule count, and app rule count"><figcaption>A profile keeps its website rules, app rules, and schedules together.</figcaption></figure>
+</section>
+
+<section id="profiles">
+<h2>Profiles, website rules, and apps</h2>
+<p>A profile groups website rules and application rules. Create, rename, and duplicate profiles as your needs change. The built-in Default profile stays available. You can start a profile manually or let a schedule activate it. Several profiles can be active together.</p>
+<h3>How blocklists and allowlists combine</h3>
+<ul>
+<li>An empty allowlist, or one containing only disabled rules, leaves that profile in blocklist-only mode.</li>
+<li>One enabled allow rule switches that target type to allow-only mode. An enabled website allow rule limits websites, and an enabled app allow rule limits eligible applications separately.</li>
+<li>Within one profile, a matching allow rule takes precedence. Across active profiles, every active profile must permit the target.</li>
+</ul>
+<aside class="notice"><p>If Study permits <code>docs.example</code> and <code>mail.example</code> while Work permits <code>docs.example</code> only, then <code>docs.example</code> is the shared match. Allow a browser application too if you are using an application allowlist.</p></aside>
+<h3>Choose a website match type</h3>
+<div class="matrix"><table><thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">What matches</th></tr></thead><tbody>
+<tr><td>Domain</td><td><code>example.com</code></td><td>The root domain and its subdomains, across all URL paths.</td></tr>
+<tr><td>Exact</td><td><code>example.com</code></td><td>The entered hostname only. Add <code>www.example.com</code> separately if needed.</td></tr>
+<tr><td>Wildcard</td><td><code>*.example.com</code></td><td>Matching subdomains. Add a separate rule for the bare root.</td></tr>
+<tr><td>Regex</td><td><code>^media[0-9]+\.example\.com$</code></td><td>A constrained case-insensitive pattern applied to the complete hostname.</td></tr>
+<tr><td>IP</td><td><code>192.0.2.15</code> or <code>2001:db8::15</code></td><td>An exact IPv4 or IPv6 address.</td></tr>
+<tr><td>CIDR</td><td><code>192.0.2.0/24</code></td><td>A network address range.</td></tr>
+<tr><td>Category</td><td>A bundled category</td><td>Domains in a category shipped with the app.</td></tr>
+</tbody></table></div>
+<p>Rules match hostnames rather than individual URL paths. Domain and Exact rules normalize pasted URLs to their hosts. Regex rules are limited to 256 characters and reject unsupported constructs such as groups and backreferences. Use <strong>Test a rule</strong> to check the matcher, and check the actual browser or VPN configuration separately.</p>
+<p>Website allow-only rules apply to HTTP and HTTPS sites. Some websites need other hostnames for sign-in, streaming, scripts, or images. Add the required domains to each active allow-only profile. Use rule toggles to retain a rule without applying it, and add notes when future you might need context.</p>
+<h3>Application match types</h3>
+<p>Match an executable name, full path, Microsoft Store package family name, or window title. Start the app and add a <code>store_pfn</code> rule for Store apps so updates to versioned installation folders do not break the match. To find a package family name in PowerShell, use:</p>
+<pre><code>Get-AppxPackage *name* | Select-Object Name, PackageFamilyName</code></pre>
+<p>If an allowed app shows a blank window or exits, check whether it also needs <code>msedgewebview2.exe</code> or another helper on the allowlist. Windows Settings, Task Manager, Command Prompt and PowerShell may also need explicit rules when an app allowlist is active. FocusGuard’s own programs, system services, and trusted Windows infrastructure such as sign-in and accessibility components are protected from app termination.</p>
+<p>App blocking can show a cooldown overlay with the profile, timer, and custom text. The overlay appearance and default duration live in <a href="settings.html#apps">application settings</a>.</p>
+</section>
+
+<section id="browsers">
+<h2>Browser companions and VPNs</h2>
+<aside class="notice warning"><p><strong>Set up your browsers before activating website rules.</strong> The service gives a supported browser 30 seconds to show healthy companion coverage and private-window access. It can close the browser when that check fails. Detected unsupported browsers can close without a setup window. Save any open work before testing.</p></aside>
+<div class="matrix"><table><thead><tr><th scope="col">Supported browser</th><th scope="col">Minimum engine</th><th scope="col">Private-window setting</th></tr></thead><tbody>
+<tr><td>Chrome, Chrome Beta, Chrome Dev</td><td>Chromium 121</td><td>Allow in incognito</td></tr>
+<tr><td>Microsoft Edge</td><td>Chromium 121</td><td>Allow in InPrivate</td></tr>
+<tr><td>Firefox, Firefox Beta, LibreWolf</td><td>Firefox or compatible 140</td><td>Run in Private Windows → Allow</td></tr>
+</tbody></table></div>
+<h3 id="chromium-setup">Chrome and Edge</h3>
+<ol>
+<li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> in the profile you use.</li>
+<li>Turn on <strong>Developer mode</strong> and select <strong>Load unpacked</strong>.</li>
+<li>Select the MSI-installed <code>C:\Program Files\FocusGuard\browser-extension</code> folder for production, or <code>C:\Program Files\FocusGuard-Test\browser-extension</code> for test. Use your custom install path if it differs.</li>
+<li>Open its <strong>Details</strong> page and grant access to all sites and private windows. Check the toolbar popup for the correct variant and a connected service.</li>
+</ol>
+<p>Use the folder the matching MSI installed. An unpacked production extension loaded from a copied or edited folder can keep the same ID without passing the guard. Direct CRX installation is subject to browser policy. The downloadable Chromium CRX is available alongside the installer for supported distribution and managed use.</p>
+<h3 id="firefox-setup">Firefox and LibreWolf</h3>
+<ol>
+<li>Install the matching MSI and download its Mozilla-signed <a href="downloads.html">Firefox XPI</a>.</li>
+<li>Open <code>about:addons</code>, use the gear menu, and choose <strong>Install Add-on From File</strong>.</li>
+<li>Choose the XPI and approve installation. In the add-on details, set <strong>Run in Private Windows</strong> to <strong>Allow</strong>.</li>
+<li>Check the toolbar popup. Production uses <code>focusguardmain@focusguard.local</code> and the test build uses <code>focusguard-test@focusguard.local</code>.</li>
+</ol>
+<p>Users moving from the earlier production Firefox add-on should remove the old companion, install the current XPI after updating the MSI, and grant private-window permission again.</p>
+<h3>Multiple profiles and VPNs</h3>
+<p>Complete setup for every browser profile you open while website rules are active. A working companion in one profile does not cover another loaded profile. Fully exit and reopen the browser after replacing a companion or resolving a stale heartbeat. Check FocusGuard’s browser health and the companion popup before reactivating the rules.</p>
+<p>The companion checks hostnames before a browser VPN or proxy routes requests. Windows Filtering Platform also handles destination-address rules, and the optional hosts-file fallback covers known names using the Windows resolver. Encrypted DNS, shared destination IPs, existing browser sessions, and VPN configuration can affect what each layer sees. Test the browser and VPN combination you actually use.</p>
+<h3>Companion controls</h3>
+<p>The toolbar popup offers website actions, connection status, a quick-action profile, and the block-page message editor. Open the full manager to review website rules and active profiles. The context menu and default <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> shortcut can add website rules for the quick-action profile. Configure the shortcut in your browser settings.</p>
+<p>The message editor changes the local custom block-page text across profiles when settings are editable. The limit is 1,000 characters. Save an empty message to clear it. FocusGuard shows the branded block page for companion blocks. A network or managed-policy block can appear as the browser’s own error page.</p>
+</section>
+
+<section id="schedules">
+<h2>Schedules, windows, and breaks</h2>
+<p>Open the schedule editor, select the profiles to activate, and choose a recurrence. A schedule can control more than one profile. Editing it updates the timing for all its selected profiles. Select daily, weekly, custom weekdays, or a date-bounded recurrence when available.</p>
+<ol>
+<li>Use 24-hour local time. Dates use <code>YYYY-MM-DD</code>.</li>
+<li>Add a window. For a split day, try <code>09:00–17:00</code> and <code>19:00–22:00</code> on the same schedule.</li>
+<li>Optionally add a grace period or work/break cycle. Check the next activation time after saving.</li>
+</ol>
+<p>An overnight window such as <code>22:00–06:00</code> belongs to the day it starts. <code>00:00–24:00</code> means all day. Start boundaries are included and end boundaries are excluded. If windows overlap, one break cannot pause another window that still requires blocking. A manually activated profile also stays active until its manual activation ends.</p>
+<p>Scheduled Hard Mode can use lead and tail minutes and remains in force during a grace or break interval. While Hard Mode is active, you can add a new schedule, but existing schedules stay protected until settings can be edited again.</p>
+<figure class="doc-shot"><img src="assets/dark-schedule-dialog.png" width="752" height="879" loading="lazy" decoding="async" alt="The FocusGuard schedule editor in dark mode"><figcaption>The schedule editor lets you select profiles and configure multiple windows.</figcaption></figure>
+</section>
+
+<section id="protection">
+<h2>Locked Mode and Hard Mode</h2>
+<div class="matrix"><table><thead><tr><th scope="col">Mode</th><th scope="col">What it does</th><th scope="col">How it ends</th></tr></thead><tbody>
+<tr><td>Locked Mode</td><td>Protects edits, pauses, and overrides behind the app password.</td><td>Use the authorized password unlock.</td></tr>
+<tr><td>Timed Hard Mode</td><td>Protects active rules and existing schedules until the applicable timed lock ends.</td><td>Wait for the timer and any overlapping Hard Mode window to finish.</td></tr>
+<tr><td>Indefinite Hard Mode</td><td>Manual lock with zero days, hours, and minutes.</td><td>Use its authorized password unlock.</td></tr>
+</tbody></table></div>
+<p>The timed form accepts day, hour, and minute values, with a total of up to 365 days. Temporary overrides are revoked when a lock starts. The remaining duration represents the last currently applicable hard lock when several triggers overlap.</p>
+<p>With clock-change protection enabled, evaluation advances against Windows uptime on the same boot. Time-zone changes are deferred while a lock or schedule is active. These are user-mode protections. Administrator ownership privileges, kernel changes, and offline disk access fall outside their scope.</p>
+<p>Uninstall and repair are allowed when Hard Mode is inactive. Locked Mode is separate and does not by itself prevent removal.</p>
+</section>
+
+<section id="statistics">
+<h2>Statistics, activity, and notifications</h2>
+<p>Use <strong>Statistics</strong> to filter by profile and time. <strong>Last 24 hours</strong> is a rolling period distinct from a calendar day. The Activity log shows changes to profiles and schedules, backup results, and attention items such as a protection error.</p>
+<p>Website counts reflect recorded hostname blocks and network drops. Applications count recorded terminations. A website can create several connections. Private-window companion blocks are omitted from the hostname history, while network destination-IP events can still be recorded. Turning off logging keeps blocking active. It does not erase existing history.</p>
+<p>CSV export reflects the displayed groups. The target table displays up to 1,000 target/type/profile groups and aggregates groups beyond the limit into <strong>Other targets</strong>.</p>
+<p>The desktop must be running to deliver app notifications. Check the app and Windows notification settings if a toast does not appear. Configure warnings, sounds, and event types in <a href="settings.html#notifications">notification settings</a>.</p>
+<figure class="doc-shot"><img src="assets/light-statistics.png" width="1459" height="967" loading="lazy" decoding="async" alt="The FocusGuard statistics view in light mode"><figcaption>The Statistics view summarizes recorded enforcement events.</figcaption></figure>
+</section>
+
+<section id="backups">
+<h2>Backups, exports, and recovery</h2>
+<div class="matrix"><table><thead><tr><th scope="col">File</th><th scope="col">Use</th></tr></thead><tbody>
+<tr><td>Profile export (.fgp)</td><td>Move the selected profile’s rules and schedule data as readable JSON.</td></tr>
+<tr><td>Portable backup (.fgbak)</td><td>Move or restore a full password-encrypted, authenticated backup. Restore requires the archive password and an editable app state.</td></tr>
+<tr><td>Automatic backup (.fgauto)</td><td>Recover on the original Windows machine. DPAPI protects these archives, and automatic restore also checks the current app password.</td></tr>
+</tbody></table></div>
+<p>Enable daily or weekly automatic backups in <a href="settings.html#backup">Backup settings</a>. The service places them in the variant’s <code>ProgramData\Backups</code> directory and rotates its own archives according to the keep count. Use a portable backup before moving devices or changing variants. Restoring a portable backup keeps the destination app’s current password.</p>
+</section>
+
+<section id="maintenance">
+<h2>Upgrades, repair, and uninstall</h2>
+<ul>
+<li>Use the same variant’s current MSI and update its companion at the same time. The desktop restarts after an upgrade when it was already open.</li>
+<li>Set up the new browser extension before using active website rules. Older allowlists from before 1.1.2 need review because enabled allow rules now turn on allow-only mode.</li>
+<li>Use the app’s uninstall action or <strong>Windows Settings → Apps</strong> once Hard Mode is inactive. Windows can request elevation. The matching service must be reachable so uninstall can confirm eligibility and release its protection.</li>
+<li>Approved removal restores FocusGuard’s browser policies and hosts-file section. ProgramData is retained for accidental-uninstall recovery. Remove the extension from the browser if its entry remains.</li>
+</ul>
+<p>Production protects its installed files and verifies their integrity. Use the installer’s maintenance flow rather than manually changing the installed folder.</p>
+</section>
+
+<section id="privacy">
+<h2>Privacy and local data</h2>
+<p>FocusGuard stores profiles, rules, schedules, and recorded activity on your PC. The browser companion reads the URLs needed to evaluate rules and sends the local service the information it needs through native messaging. Browser block reports use hostnames. The project has no telemetry, analytics, advertising, or FocusGuard account.</p>
+<p>The optional update check is off by default. It queries GitHub when requested through <strong>Help → Check for updates</strong> or on the daily schedule if enabled. It offers a release link when a newer version is found. <a href="https://github.com/archisync/FocusGuard-Next/blob/main/PRIVACY.md">Read the full app privacy policy.</a></p>
+</section>
+</div></div></main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><a class="brand" href="index.html"><img src="assets/focusguard-icon.png" width="31" height="31" alt="">FocusGuard</a>
+<p>A local, source-available focus manager for Windows.</p></div>
+<nav class="footer-links" aria-label="Project links">
+<a href="https://github.com/archisync/FocusGuard-Next">GitHub</a><a href="https://github.com/archisync/FocusGuard-Next/issues">Support</a>
+<a href="guide.html#privacy">Privacy</a><a href="https://github.com/archisync/FocusGuard-Next/blob/main/LICENSE.md">License</a>
+</nav></div></footer>
+</body>
+</html>

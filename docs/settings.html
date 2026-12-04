@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="Search FocusGuard settings and see defaults, editable options, time ranges, and backup keys.">
+<meta property="og:title" content="Settings reference | FocusGuard">
+<meta property="og:description" content="Search FocusGuard settings and see defaults, editable options, time ranges, and backup keys.">
+<meta property="og:type" content="website">
+<title>Settings reference | FocusGuard</title>
+<link rel="icon" href="assets/focusguard-icon.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="index.html"><img src="assets/focusguard-icon.png" width="31" height="31" alt="">FocusGuard</a>
+<nav class="site-nav" aria-label="Main navigation"><a href="index.html">Overview</a>
+<a href="guide.html">Guides</a>
+<a href="settings.html" aria-current="page">Settings</a>
+<a href="screenshots.html">Screenshots</a>
+<a href="faq.html">FAQ</a></nav>
+<div class="header-actions">
+<a class="android-link" href="https://github.com/archisync/FreeBlocker" aria-label="FreeBlocker for Android on GitHub">
+<span class="android-phone" aria-hidden="true"></span><strong>FreeBlocker</strong><span class="android-label">Android</span></a>
+<a class="header-action" href="downloads.html">Download</a>
+</div>
+</div></header>
+<main id="main"><section class="page-hero"><div class="wrap"><span class="eyebrow">Reference</span>
+<h1>FocusGuard settings</h1><p>Look up all 80 configurable or managed settings, their defaults, and their effect. Open a setting to see the details and its backup key.</p></div></section><div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="On this page"><strong>On this page</strong><a href="#general">General and appearance</a><a href="#web">Website blocking and block page</a><a href="#apps">Application blocking and cooldown display</a><a href="#protection">Protection</a><a href="#notifications">Notifications</a><a href="#backup">Backup and advanced settings</a></nav>
+<div>
+<p class="settings-tip">The service applies most changes on its next refresh. You can edit settings when Hard Mode, Locked Mode, and active schedules are all inactive. Read-only values are managed by the app or installer.</p>
+<div class="filterbar" data-filter-controls hidden data-scope="settings"><div class="filter-row">
+<label><span>Search settings</span><input type="search" placeholder="Try notifications, backup, or DNS" data-query></label>
+<label><span>Category</span><select data-category><option value="">All categories</option><option value="general">General and appearance</option><option value="web">Website blocking and block page</option><option value="apps">Application blocking and cooldown display</option><option value="protection">Protection</option><option value="notifications">Notifications</option><option value="backup">Backup and advanced settings</option></select></label>
+</div><div class="filter-count" role="status" data-results></div></div>
+<div data-filter-list data-noun="setting" data-scope="settings"><section class="settings-group" id="general" data-filter-group="general">
+<h2>General and appearance</h2><div class="settings-list"><details class="setting-card" id="general.start_with_windows" data-filter-item>
+<summary><span class="setting-label">Start with Windows</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Adds/removes the desktop app&#x27;s Windows Run entry. The helper and watchdog respect this desktop-launch preference. The engine still starts with Windows to enforce scheduled rules.</p><p><code class="setting-key">general.start_with_windows</code></p></div></details><details class="setting-card" id="general.start_minimized" data-filter-item>
+<summary><span class="setting-label">Start minimized</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Hides an automatic desktop launch in the tray. A manual launch opens the window.</p><p><code class="setting-key">general.start_minimized</code></p></div></details><details class="setting-card" id="general.minimize_to_tray" data-filter-item>
+<summary><span class="setting-label">Minimize to tray</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Closing hides the desktop in the tray. The Minimize button uses ordinary taskbar minimization. Neither action pauses service enforcement.</p><p><code class="setting-key">general.minimize_to_tray</code></p></div></details><details class="setting-card" id="general.check_for_updates" data-filter-item>
+<summary><span class="setting-label">Check for updates</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Opt-in. When true, the desktop app asks GitHub for the latest release one minute after it starts and then once a day, and shows a notification once per new version. It never downloads or installs anything. <strong>Help &gt; Check for updates</strong> works whether or not this is on. See <a href="guide.html#privacy">privacy guide</a>.</p><p><code class="setting-key">general.check_for_updates</code></p></div></details><details class="setting-card" id="general.language" data-filter-item>
+<summary><span class="setting-label">Language</span><span class="setting-default">en-US</span></summary>
+<div class="setting-body"><p>Read-only in this build because only English resources are supplied.</p><p><code class="setting-key">general.language</code></p></div></details><details class="setting-card" id="general.password_hint" data-filter-item>
+<summary><span class="setting-label">Password hint</span><span class="setting-default">Empty</span></summary>
+<div class="setting-body"><p>Managed through password setup/change. Plain text.</p><p><code class="setting-key">general.password_hint</code></p></div></details><details class="setting-card" id="general.first_run_complete" data-filter-item>
+<summary><span class="setting-label">First run complete</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Setup status owned by the application.</p><p><code class="setting-key">general.first_run_complete</code></p></div></details><details class="setting-card" id="general.install_path" data-filter-item>
+<summary><span class="setting-label">Install path</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Installed program location. Use the installer to select it.</p><p><code class="setting-key">general.install_path</code></p></div></details><details class="setting-card" id="general.data_path" data-filter-item>
+<summary><span class="setting-label">Data path</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Service-owned ProgramData location.</p><p><code class="setting-key">general.data_path</code></p></div></details><details class="setting-card" id="ui.theme" data-filter-item>
+<summary><span class="setting-label">Theme</span><span class="setting-default">system</span></summary>
+<div class="setting-body"><p><code>system</code>, <code>light</code> or <code>dark</code>. Controls the main app appearance.</p><p><code class="setting-key">ui.theme</code></p></div></details><details class="setting-card" id="ui.accent_color" data-filter-item>
+<summary><span class="setting-label">Accent color</span><span class="setting-default">#0284C7</span></summary>
+<div class="setting-body"><p>Sky blue by default. Choose <code>#RRGGBB</code> or <code>system</code> to follow the Windows accent. The shipped logo stays sky blue.</p><p><code class="setting-key">ui.accent_color</code></p></div></details><details class="setting-card" id="ui.font_size_scale" data-filter-item>
+<summary><span class="setting-label">Font size scale</span><span class="setting-default">1.0</span></summary>
+<div class="setting-body"><p>Main app font scale from 0.8 to 1.4. Windows DPI scaling applies as well.</p><p><code class="setting-key">ui.font_size_scale</code></p></div></details><details class="setting-card" id="ui.sidebar_width" data-filter-item>
+<summary><span class="setting-label">Sidebar width</span><span class="setting-default">200</span></summary>
+<div class="setting-body"><p>Desired sidebar width from 160 to 400 logical pixels, constrained by the available window width.</p><p><code class="setting-key">ui.sidebar_width</code></p></div></details><details class="setting-card" id="ui.show_status_bar" data-filter-item>
+<summary><span class="setting-label">Show status bar</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows connection and status information at the bottom of the window.</p><p><code class="setting-key">ui.show_status_bar</code></p></div></details><details class="setting-card" id="ui.show_toolbar" data-filter-item>
+<summary><span class="setting-label">Show toolbar</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows the top quick-action toolbar. The menu remains available.</p><p><code class="setting-key">ui.show_toolbar</code></p></div></details><details class="setting-card" id="ui.compact_mode" data-filter-item>
+<summary><span class="setting-label">Compact mode</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Uses smaller list-row spacing.</p><p><code class="setting-key">ui.compact_mode</code></p></div></details><details class="setting-card" id="ui.tray_icon_style" data-filter-item>
+<summary><span class="setting-label">Tray icon style</span><span class="setting-default">color</span></summary>
+<div class="setting-body"><p><code>color</code>, <code>monochrome</code>, <code>white</code> or <code>black</code>. Recreates the tray icon in the selected style.</p><p><code class="setting-key">ui.tray_icon_style</code></p></div></details><details class="setting-card" id="ui.window_opacity" data-filter-item>
+<summary><span class="setting-label">Window opacity</span><span class="setting-default">1.0</span></summary>
+<div class="setting-body"><p>Main-window opacity from 0.7 to 1.0. Separate from application cooldown overlays.</p><p><code class="setting-key">ui.window_opacity</code></p></div></details></div></section><section class="settings-group" id="web" data-filter-group="web">
+<h2>Website blocking and block page</h2><div class="settings-list"><details class="setting-card" id="web.blocking_enabled" data-filter-item>
+<summary><span class="setting-label">Blocking enabled</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Enables website decisions and enforcement. Disabling it while editable removes active website rules from the enforcement layers. Application blocking is separate.</p><p><code class="setting-key">web.blocking_enabled</code></p></div></details><details class="setting-card" id="web.block_page_theme" data-filter-item>
+<summary><span class="setting-label">Block page theme</span><span class="setting-default">system</span></summary>
+<div class="setting-body"><p><code>system</code>, <code>light</code> or <code>dark</code> for the local preview and browser companion page.</p><p><code class="setting-key">web.block_page_theme</code></p></div></details><details class="setting-card" id="web.block_page_show_timer" data-filter-item>
+<summary><span class="setting-label">Block page show timer</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows the applicable profile countdown on the website block page.</p><p><code class="setting-key">web.block_page_show_timer</code></p></div></details><details class="setting-card" id="web.block_page_show_quote" data-filter-item>
+<summary><span class="setting-label">Block page show quote</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows the built-in focus quote.</p><p><code class="setting-key">web.block_page_show_quote</code></p></div></details><details class="setting-card" id="web.block_page_custom_message" data-filter-item>
+<summary><span class="setting-label">Block page custom message</span><span class="setting-default">Empty</span></summary>
+<div class="setting-body"><p>Adds your text to block pages across profiles. The connected browser popup can save up to 1000 characters through its Block-page message field when settings are editable. Saving an empty message clears it. Text does not execute HTML or scripts.</p><p><code class="setting-key">web.block_page_custom_message</code></p></div></details><details class="setting-card" id="web.block_page_show_profile" data-filter-item>
+<summary><span class="setting-label">Block page show profile</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows the blocking profile name.</p><p><code class="setting-key">web.block_page_show_profile</code></p></div></details><details class="setting-card" id="web.dns_block_enabled" data-filter-item>
+<summary><span class="setting-label">Hosts-file DNS blocking</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Maintains an owned hosts-file section for known blocked hostnames, including IPv4 and IPv6 unspecified-address entries. This supports Windows resolver paths but does not intercept DNS packets or cover arbitrary wildcard names. Browser rules remain necessary for DoH/proxy/VPN paths.</p><p><code class="setting-key">web.dns_block_enabled</code></p></div></details><details class="setting-card" id="web.dns_refresh_interval" data-filter-item>
+<summary><span class="setting-label">DNS address refresh interval</span><span class="setting-default">60 seconds</span></summary>
+<div class="setting-body"><p>Refreshes addresses for WFP from 10 to 3600 seconds. Queries bypass the service&#x27;s own hosts-file fallback.</p><p><code class="setting-key">web.dns_refresh_interval</code></p></div></details><details class="setting-card" id="web.log_blocked_requests" data-filter-item>
+<summary><span class="setting-label">Log blocked requests</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Persists website block events for statistics/activity. Browser-host events are rechecked before recording and WFP reports destination IP drops. Blocking continues when logging is disabled.</p><p><code class="setting-key">web.log_blocked_requests</code></p></div></details><details class="setting-card" id="web.override_duration" data-filter-item>
+<summary><span class="setting-label">Website override duration</span><span class="setting-default">900 seconds</span></summary>
+<div class="setting-body"><p>Default duration in the unlocked website override form, from 1 to 86400 seconds. No override control appears in Locked or Hard Mode.</p><p><code class="setting-key">web.override_duration</code></p></div></details><details class="setting-card" id="web.block_incognito_extra" data-filter-item>
+<summary><span class="setting-label">Block incognito extra</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>While browser blocks are active, additionally applies Chrome&#x27;s incognito-disabled policy and Edge&#x27;s InPrivate-disabled policy. Restore reinstates prior values. The mandatory companion/private-permission check still applies when this setting is false. It does not disable Firefox private windows. Existing windows can require closing/restarting.</p><p><code class="setting-key">web.block_incognito_extra</code></p></div></details><details class="setting-card" id="web.proxy_http_port" data-filter-item>
+<summary><span class="setting-label">Proxy http port</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Production 8877 or test 8977. The local preview listens only on loopback.</p><p><code class="setting-key">web.proxy_http_port</code></p></div></details><details class="setting-card" id="web.proxy_https_port" data-filter-item>
+<summary><span class="setting-label">Proxy https port</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Reserved implementation metadata. There is no HTTPS interception listener in this build.</p><p><code class="setting-key">web.proxy_https_port</code></p></div></details></div></section><section class="settings-group" id="apps" data-filter-group="apps">
+<h2>Application blocking and cooldown display</h2><div class="settings-list"><details class="setting-card" id="app.blocking_enabled" data-filter-item>
+<summary><span class="setting-label">Blocking enabled</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Enables application decisions and termination. Website rules are separate.</p><p><code class="setting-key">app.blocking_enabled</code></p></div></details><details class="setting-card" id="app.detection_method" data-filter-item>
+<summary><span class="setting-label">Detection method</span><span class="setting-default">wmi_primary</span></summary>
+<div class="setting-body"><p><code>wmi_primary</code> uses immediate WMI observations plus slower reconciliation. <code>both</code> combines WMI with the selected polling interval. <code>polling_primary</code> uses polling without WMI subscription.</p><p><code class="setting-key">app.detection_method</code></p></div></details><details class="setting-card" id="app.polling_interval_ms" data-filter-item>
+<summary><span class="setting-label">Polling interval</span><span class="setting-default">500 ms</span></summary>
+<div class="setting-body"><p>Polling interval from 100 to 5000 ms. WMI-primary mode normally reconciles every five seconds and falls back to the selected interval when WMI is unavailable.</p><p><code class="setting-key">app.polling_interval_ms</code></p></div></details><details class="setting-card" id="app.kill_child_processes" data-filter-item>
+<summary><span class="setting-label">Kill child processes</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Also terminates verified descendant processes of a blocked application. Critical/session-zero exclusions still apply.</p><p><code class="setting-key">app.kill_child_processes</code></p></div></details><details class="setting-card" id="app.show_block_screen" data-filter-item>
+<summary><span class="setting-label">Show block screen</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Displays a cooldown overlay after an application is blocked. The desktop needs to be running to show it.</p><p><code class="setting-key">app.show_block_screen</code></p></div></details><details class="setting-card" id="app.block_screen_fullscreen" data-filter-item>
+<summary><span class="setting-label">Block screen fullscreen</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Covers available monitors. False uses a smaller window near the FocusGuard window.</p><p><code class="setting-key">app.block_screen_fullscreen</code></p></div></details><details class="setting-card" id="app.block_screen_opacity" data-filter-item>
+<summary><span class="setting-label">Block screen opacity</span><span class="setting-default">0.95</span></summary>
+<div class="setting-body"><p>Overlay opacity from 0.5 to 1.0.</p><p><code class="setting-key">app.block_screen_opacity</code></p></div></details><details class="setting-card" id="app.block_screen_color" data-filter-item>
+<summary><span class="setting-label">Block screen color</span><span class="setting-default">#0C1A2B</span></summary>
+<div class="setting-body"><p>Overlay background as <code>#RRGGBB</code>.</p><p><code class="setting-key">app.block_screen_color</code></p></div></details><details class="setting-card" id="app.block_screen_show_timer" data-filter-item>
+<summary><span class="setting-label">Block screen show timer</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows the remaining cooldown seconds. Hiding the text does not remove the cooldown.</p><p><code class="setting-key">app.block_screen_show_timer</code></p></div></details><details class="setting-card" id="app.block_screen_show_quote" data-filter-item>
+<summary><span class="setting-label">Block screen show quote</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows the short built-in quote on the overlay.</p><p><code class="setting-key">app.block_screen_show_quote</code></p></div></details><details class="setting-card" id="app.block_screen_custom_text" data-filter-item>
+<summary><span class="setting-label">Block screen custom text</span><span class="setting-default">Empty</span></summary>
+<div class="setting-body"><p>Replaces the overlay&#x27;s main message with your text.</p><p><code class="setting-key">app.block_screen_custom_text</code></p></div></details><details class="setting-card" id="app.default_cooldown_seconds" data-filter-item>
+<summary><span class="setting-label">Default cooldown seconds</span><span class="setting-default">30 seconds</span></summary>
+<div class="setting-body"><p>Overlay duration from 1 to 600 seconds. It does not shorten a profile or hard lock.</p><p><code class="setting-key">app.default_cooldown_seconds</code></p></div></details><details class="setting-card" id="app.override_duration" data-filter-item>
+<summary><span class="setting-label">Application override duration</span><span class="setting-default">900 seconds</span></summary>
+<div class="setting-body"><p>Default in the unlocked application override form, from 1 to 86400 seconds. Unavailable while locked/hard.</p><p><code class="setting-key">app.override_duration</code></p></div></details><details class="setting-card" id="app.log_kills" data-filter-item>
+<summary><span class="setting-label">Log kills</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Persists application block events. Blocking and live overlay/notification events continue when retained logging is disabled.</p><p><code class="setting-key">app.log_kills</code></p></div></details></div></section><section class="settings-group" id="protection" data-filter-group="protection">
+<h2>Protection</h2><div class="settings-list"><details class="setting-card" id="protection.tamper_check_interval" data-filter-item>
+<summary><span class="setting-label">Tamper check interval</span><span class="setting-default">30 seconds</span></summary>
+<div class="setting-body"><p>Rechecks installation permissions and file integrity from 5 to 300 seconds. Production file guards stay open between checks.</p><p><code class="setting-key">protection.tamper_check_interval</code></p></div></details><details class="setting-card" id="protection.watchdog_interval" data-filter-item>
+<summary><span class="setting-label">Watchdog interval</span><span class="setting-default">3 seconds</span></summary>
+<div class="setting-body"><p>Watchdog cycle from 1 to 60 seconds. Deliberately stopped services are not treated as crashes.</p><p><code class="setting-key">protection.watchdog_interval</code></p></div></details><details class="setting-card" id="protection.integrity_check_on_start" data-filter-item>
+<summary><span class="setting-label">Integrity check on start</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Checks the shipped SHA-256 manifest at service startup. Periodic integrity checks still run at the tamper interval. This does not download or repair changed files.</p><p><code class="setting-key">protection.integrity_check_on_start</code></p></div></details><details class="setting-card" id="protection.block_clock_change" data-filter-item>
+<summary><span class="setting-label">Block clock change</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Protects schedule/countdown evaluation using an uptime clock and persisted same-boot checkpoints. Does not change the global Windows clock or time-service permissions. Offline changes across reboot are outside this protection.</p><p><code class="setting-key">protection.block_clock_change</code></p></div></details><details class="setting-card" id="protection.block_task_manager" data-filter-item>
+<summary><span class="setting-label">Block Task Manager</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Restricts Task Manager during Hard Mode. It is not a kernel process-protection mechanism.</p><p><code class="setting-key">protection.block_task_manager</code></p></div></details><details class="setting-card" id="protection.block_registry_editor" data-filter-item>
+<summary><span class="setting-label">Block Registry Editor</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Restricts Registry Editor during Hard Mode. Other administrator methods remain outside the app&#x27;s security boundary.</p><p><code class="setting-key">protection.block_registry_editor</code></p></div></details><details class="setting-card" id="protection.block_cmd" data-filter-item>
+<summary><span class="setting-label">Block cmd</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Restricts Command Prompt during Hard Mode.</p><p><code class="setting-key">protection.block_cmd</code></p></div></details><details class="setting-card" id="protection.block_powershell" data-filter-item>
+<summary><span class="setting-label">Block PowerShell</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Restricts PowerShell during Hard Mode.</p><p><code class="setting-key">protection.block_powershell</code></p></div></details><details class="setting-card" id="protection.log_tamper_attempts" data-filter-item>
+<summary><span class="setting-label">Log tamper attempts</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Writes detected protection/integrity failure events to audit/service logs. A normal Windows access-denied operation against a file does not automatically produce a FocusGuard event.</p><p><code class="setting-key">protection.log_tamper_attempts</code></p></div></details><details class="setting-card" id="protection.alert_on_tamper" data-filter-item>
+<summary><span class="setting-label">Alert on tamper</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Shows a desktop alert for newly detected integrity/protection errors or tamper audit events. Requires the desktop and enabled notifications.</p><p><code class="setting-key">protection.alert_on_tamper</code></p></div></details></div></section><section class="settings-group" id="notifications" data-filter-group="notifications">
+<h2>Notifications</h2><div class="settings-list"><details class="setting-card" id="notif.enabled" data-filter-item>
+<summary><span class="setting-label">Enable notifications</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Master switch for FocusGuard notifications.</p><p><code class="setting-key">notif.enabled</code></p></div></details><details class="setting-card" id="notif.schedule_start" data-filter-item>
+<summary><span class="setting-label">Schedule start</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Alerts when a schedule becomes active.</p><p><code class="setting-key">notif.schedule_start</code></p></div></details><details class="setting-card" id="notif.schedule_end" data-filter-item>
+<summary><span class="setting-label">Schedule end</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Alerts when a schedule ends.</p><p><code class="setting-key">notif.schedule_end</code></p></div></details><details class="setting-card" id="notif.schedule_warning_minutes" data-filter-item>
+<summary><span class="setting-label">Schedule warning minutes</span><span class="setting-default">5 minutes</span></summary>
+<div class="setting-body"><p>Advance warning from 0 to 60 minutes. Zero disables advance warnings.</p><p><code class="setting-key">notif.schedule_warning_minutes</code></p></div></details><details class="setting-card" id="notif.hard_mode_on" data-filter-item>
+<summary><span class="setting-label">Hard mode on</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Alerts when Hard Mode begins.</p><p><code class="setting-key">notif.hard_mode_on</code></p></div></details><details class="setting-card" id="notif.hard_mode_off" data-filter-item>
+<summary><span class="setting-label">Hard mode off</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Alerts when Hard Mode ends.</p><p><code class="setting-key">notif.hard_mode_off</code></p></div></details><details class="setting-card" id="notif.app_blocked" data-filter-item>
+<summary><span class="setting-label">App blocked</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Alerts for newly blocked applications. Separate from the cooldown overlay.</p><p><code class="setting-key">notif.app_blocked</code></p></div></details><details class="setting-card" id="notif.break_reminder" data-filter-item>
+<summary><span class="setting-label">Break reminder</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Alerts when a configured schedule break begins.</p><p><code class="setting-key">notif.break_reminder</code></p></div></details><details class="setting-card" id="notif.break_end_warning" data-filter-item>
+<summary><span class="setting-label">Break end warning</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Warns as a break approaches its end.</p><p><code class="setting-key">notif.break_end_warning</code></p></div></details><details class="setting-card" id="notif.use_windows_toast" data-filter-item>
+<summary><span class="setting-label">Use Windows toast notifications</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Uses Windows toast notifications for an installed app with the registered Start-menu identity. An unregistered portable copy can fall back to the tray and reports the delivery mode.</p><p><code class="setting-key">notif.use_windows_toast</code></p></div></details><details class="setting-card" id="notif.sound_enabled" data-filter-item>
+<summary><span class="setting-label">Sound enabled</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Enables notification sound.</p><p><code class="setting-key">notif.sound_enabled</code></p></div></details><details class="setting-card" id="notif.sound_type" data-filter-item>
+<summary><span class="setting-label">Sound type</span><span class="setting-default">default</span></summary>
+<div class="setting-body"><p><code>default</code>, <code>subtle</code> or <code>none</code>. None remains silent even when the sound master switch is on.</p><p><code class="setting-key">notif.sound_type</code></p></div></details></div></section><section class="settings-group" id="backup" data-filter-group="backup">
+<h2>Backup and advanced settings</h2><div class="settings-list"><details class="setting-card" id="backup.auto_enabled" data-filter-item>
+<summary><span class="setting-label">Enable automatic backups</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Runs unattended <code>.fgauto</code> backups from the service.</p><p><code class="setting-key">backup.auto_enabled</code></p></div></details><details class="setting-card" id="backup.auto_interval" data-filter-item>
+<summary><span class="setting-label">Auto interval</span><span class="setting-default">daily</span></summary>
+<div class="setting-body"><p><code>daily</code> or <code>weekly</code>, measured from the last successful backup. A due backup runs when the service next has an opportunity.</p><p><code class="setting-key">backup.auto_interval</code></p></div></details><details class="setting-card" id="backup.keep_count" data-filter-item>
+<summary><span class="setting-label">Keep count</span><span class="setting-default">5</span></summary>
+<div class="setting-body"><p>Retains 1 to 50 owned automatic archives. Does not remove manual portable backups.</p><p><code class="setting-key">backup.keep_count</code></p></div></details><details class="setting-card" id="backup.include_logs" data-filter-item>
+<summary><span class="setting-label">Include logs</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Includes retained audit entries in full backups.</p><p><code class="setting-key">backup.include_logs</code></p></div></details><details class="setting-card" id="backup.include_stats" data-filter-item>
+<summary><span class="setting-label">Include stats</span><span class="setting-default">On</span></summary>
+<div class="setting-body"><p>Includes retained block-event statistics in full backups.</p><p><code class="setting-key">backup.include_stats</code></p></div></details><details class="setting-card" id="advanced.log_level" data-filter-item>
+<summary><span class="setting-label">Log level</span><span class="setting-default">info</span></summary>
+<div class="setting-body"><p>Service-file severity threshold: <code>debug</code>, <code>info</code>, <code>warning</code> or <code>error</code>. Stored audit/event history is controlled separately.</p><p><code class="setting-key">advanced.log_level</code></p></div></details><details class="setting-card" id="advanced.log_max_size_mb" data-filter-item>
+<summary><span class="setting-label">Log max size mb</span><span class="setting-default">10 MB</span></summary>
+<div class="setting-body"><p>Service log rotation threshold from 1 to 100 MB. Rotated service files are bounded separately from database history.</p><p><code class="setting-key">advanced.log_max_size_mb</code></p></div></details><details class="setting-card" id="advanced.log_keep_days" data-filter-item>
+<summary><span class="setting-label">Log keep days</span><span class="setting-default">30 days</span></summary>
+<div class="setting-body"><p>Audit-history retention from 1 to 3650 days. Does not impose the recent-list display limit on statistics.</p><p><code class="setting-key">advanced.log_keep_days</code></p></div></details><details class="setting-card" id="advanced.allow_multiple_instances" data-filter-item>
+<summary><span class="setting-label">Allow multiple instances</span><span class="setting-default">Off</span></summary>
+<div class="setting-body"><p>Allows multiple desktop windows when enabled. It does not create multiple engines or databases. A normal single-instance launch focuses the existing window.</p><p><code class="setting-key">advanced.allow_multiple_instances</code></p></div></details><details class="setting-card" id="advanced.ipc_timeout_ms" data-filter-item>
+<summary><span class="setting-label">IPC timeout</span><span class="setting-default">5000 ms</span></summary>
+<div class="setting-body"><p>Local IPC wait/transfer timeout from 1000 to 30000 ms. Very small values can report a timeout during expensive operations.</p><p><code class="setting-key">advanced.ipc_timeout_ms</code></p></div></details><details class="setting-card" id="advanced.ipc_pipe_name" data-filter-item>
+<summary><span class="setting-label">Ipc pipe name</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Variant-specific authenticated local named pipe.</p><p><code class="setting-key">advanced.ipc_pipe_name</code></p></div></details><details class="setting-card" id="advanced.db_path" data-filter-item>
+<summary><span class="setting-label">Database path</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>SQLite database path controlled by the service.</p><p><code class="setting-key">advanced.db_path</code></p></div></details><details class="setting-card" id="advanced.ca_cert_path" data-filter-item>
+<summary><span class="setting-label">Ca cert path</span><span class="setting-default">Read-only</span></summary>
+<div class="setting-body"><p>Reserved metadata. This build installs no CA and performs no TLS interception.</p><p><code class="setting-key">advanced.ca_cert_path</code></p></div></details></div></section><div class="notice" data-no-results hidden>No settings match. Try a different term or select All categories.</div></div>
+<div class="notice"><p>Website and app rules, schedules, and lock controls live outside Settings. See the <a href="guide.html">user guide</a> for those workflows.</p></div>
+</div></div></main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><a class="brand" href="index.html"><img src="assets/focusguard-icon.png" width="31" height="31" alt="">FocusGuard</a>
+<p>A local, source-available focus manager for Windows.</p></div>
+<nav class="footer-links" aria-label="Project links">
+<a href="https://github.com/archisync/FocusGuard-Next">GitHub</a><a href="https://github.com/archisync/FocusGuard-Next/issues">Support</a>
+<a href="guide.html#privacy">Privacy</a><a href="https://github.com/archisync/FocusGuard-Next/blob/main/LICENSE.md">License</a>
+</nav></div></footer>
+</body>
+</html>

@@ -7,7 +7,7 @@ test("Firefox packages use isolated IDs and the shared policy implementation", a
   const chromium = await readFile(new URL("../browser-extension/policy.js", import.meta.url), "utf8");
   const firefox = await readFile(new URL("../browser-extension-firefox/policy.js", import.meta.url), "utf8");
   assert.equal(firefox, chromium);
-  for (const [name, expected] of [["manifest.json", "focusguard@focusguard.local"], ["manifest.test.json", "focusguard-test@focusguard.local"]]) {
+  for (const [name, expected] of [["manifest.json", "focusguardmain@focusguard.local"], ["manifest.test.json", "focusguard-test@focusguard.local"]]) {
     const manifest = JSON.parse(await readFile(new URL(`../browser-extension-firefox/${name}`, import.meta.url), "utf8"));
     assert.ok(manifest.name.length > 0 && manifest.name.length <= 45, "Mozilla signing requires a name of at most 45 characters");
     assert.doesNotMatch(manifest.name, /Mozilla|Firefox/i, "Submission names must use FocusGuard branding only");
@@ -18,7 +18,7 @@ test("Firefox packages use isolated IDs and the shared policy implementation", a
 });
 test("Firefox cancels blocked resources, waits for navigation decisions and sends profile heartbeats", async () => {
   const event = () => ({listeners: [], addListener(callback, filter, options) { this.listeners.push(callback); this.options = options; }});
-  const id = "focusguard@focusguard.local", origin = "moz-extension://test-instance/";
+  const id = "focusguardmain@focusguard.local", origin = "moz-extension://test-instance/";
   const rule = (value, list = "blocklist") => ({enabled: true, match: "exact", list, value});
   const state = {snapshot: {ok: true, server_now: 2000000000, settings: {"web.blocking_enabled": "true"}, categories: [], overrides: [],
     profiles: [{id: 1, name: "Work", effective_active: true, website_rules: [rule("blocked.example"), rule("allowed.example"), rule("allowed.example", "allowlist")]}]},
@@ -26,7 +26,7 @@ test("Firefox cancels blocked resources, waits for navigation decisions and send
   const onMessage = event(), onDisconnect = event(), originalInterval = globalThis.setInterval;
   globalThis.setInterval = callback => { state.timers.push(callback); return 1; };
   globalThis.browser = {
-    runtime: {id, getManifest: () => ({name: "FocusGuard Browser Companion for Firefox"}), getURL: path => origin + path,
+    runtime: {id, getManifest: () => ({name: "FocusGuard Main Browser Companion"}), getURL: path => origin + path,
       onMessage: event(), connectNative: () => ({onMessage, onDisconnect, disconnect() {}, postMessage(request) {
         state.messages.push(structuredClone(request));
         const response = request.command === "browser.snapshot" ? structuredClone(state.snapshot) : request.command === "browser.heartbeat" ? {ok: true} : {ok: true, ...decide(state.snapshot, request.args.host, state.snapshot.server_now)};

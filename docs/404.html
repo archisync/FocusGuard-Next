@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | FocusGuard</title>
+<style>
+body{margin:0;background:#f7f9fc;color:#10213a;font:1rem/1.65 "Segoe UI",system-ui,sans-serif}
+main{max-width:40rem;padding:clamp(2rem,8vw,7rem) 1.5rem;margin:auto}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.04em}
+a{display:inline-block;color:#075da7;font-weight:700;margin:.5rem 1rem 0 0;text-underline-offset:.22em}
+</style>
+<main><h1>Page not found</h1>
+<p>The page may have moved. Open the FocusGuard homepage or the user guide.</p>
+<a id="home" href="https://github.com/archisync/FocusGuard-Next">FocusGuard home</a>
+<a id="guide" href="https://github.com/archisync/FocusGuard-Next/blob/main/docs/wiki/Home.md">User guide</a></main>
+<script>
+const projectPaths = new Map([["focusguard-next","/FocusGuard-Next/"],["focusguard","/focusguard/"]]);
+const first = location.pathname.split("/")[1].toLowerCase();
+const base = location.protocol === "file:" ? "./" : (projectPaths.get(first) || "/");
+document.getElementById("home").href = base;
+document.getElementById("guide").href = base + "guide.html";
+</script></html>

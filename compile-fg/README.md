@@ -6,15 +6,14 @@ Double-click **`compile.bat`** to build, test and package FocusGuard. The result
 |---|---|
 | `FocusGuard-<v>-Setup.msi` | Production installer |
 | `FocusGuard-Test-<v>-Setup.msi` | Test installer (separate service, data and an amber TEST badge) |
-| `FocusGuard-Chrome-<v>.crx`, `FocusGuard-Chrome-Test-<v>.crx` | Chromium companions signed with your keys (CRX3, verified after packing) |
-| `FocusGuard-Chrome-<v>-WebStore.zip` | Upload package for the Chrome Web Store (no `"key"` field) |
+| `FocusGuard-Chromium-<v>.crx`, `FocusGuard-Chromium-Test-<v>.crx` | Chromium companions signed with your keys (CRX3, verified after packing) |
 | `FocusGuard-Firefox-<v>-unsigned.xpi`, `FocusGuard-Firefox-Test-<v>-unsigned.xpi` | Firefox / LibreWolf companions, checked with `web-ext lint` |
-| `FocusGuard-Firefox-<v>.xpi` | Mozilla-signed companion (only with `-SignFirefox`) |
-| `SHA256SUMS.txt`, `README.txt` | Checksums and notes for the release |
+| `FocusGuard-Firefox-<v>.xpi`, `FocusGuard-Firefox-Test-<v>.xpi` | Mozilla-signed companions. `Mozilla.txt` enables signing automatically. |
+| `SHA256SUMS.txt`, `README.txt`, `RELEASE-NOTES.md` | Release notes and checksums for the final packages |
 
 ## Versioning
 
-Versions are `1.1.x`. Each run hashes every tracked source file (`git ls-files`). If anything changed since the last successful compile, `x` in `CMakeLists.txt` goes up by one before building. If nothing changed, the version stays and that folder is rebuilt. If a build fails, `CMakeLists.txt` goes back to its previous version.
+Versions are `1.1.x`. Each run hashes every tracked source file (`git ls-files`). If anything changed since the last successful compile, `x` in `CMakeLists.txt` goes up by one before building. If nothing changed, the version stays and that folder is rebuilt. Both MSIs, both Chromium CRXs, and both Firefox XPIs share one version. Signing keeps the Firefox manifest version. A build or signing failure leaves the previous release folder in place and restores the original version in `CMakeLists.txt`.
 
 ## Options
 
@@ -25,7 +24,7 @@ compile.bat -Bump         force a new version
 compile.bat -SkipTests    skip CTest (not for releases)
 compile.bat -ProdOnly     production only      (-TestOnly: test only)
 compile.bat -NoExtensions installers only
-compile.bat -SignFirefox  also get a Mozilla-signed XPI (unlisted channel; needs save-secret.ps1 -Amo)
+compile.bat -SignFirefox  require Mozilla signing (uses Mozilla.txt or the encrypted AMO credentials)
 compile.bat -Redetect     search for the build tools again
 ```
 
@@ -44,13 +43,13 @@ The paths it finds go into `paths.ini`, which is machine-specific and never comm
 
 ## Secrets
 
-Everything secret stays in `%USERPROFILE%\.focusguard-signing`, outside the repository:
+Store reusable signing credentials in `%USERPROFILE%\.focusguard-signing`, outside the repository:
 
 - `chrome-prod.pem` and `chrome-test.pem`: the Chromium companion keys. The companion IDs come from them, so **back them up**.
 - `amo-credentials.dpapi`: Mozilla API credentials, stored with `save-secret.ps1 -Amo`.
 - `codesign-password.dpapi`: the password of a PFX certificate, stored with `save-secret.ps1 -CodeSignPassword`.
 
-`.dpapi` files can be decrypted only by your Windows account on this PC.
+`.dpapi` files can be decrypted only by your Windows account on this PC. To sign automatically, put the JWT issuer on line 2 and JWT secret on line 4 of the Git-ignored `compile-fg/Mozilla.txt`. The build waits for both selected XPIs to be signed, checks that their contents match, and writes checksums for the signed files. Use `-SignFirefox` with the encrypted store when you prefer to keep credentials outside the checkout.
 
 To sign the programs and MSIs, set `SignCertThumbprint=` or `SignPfx=` in `paths.ini`. `new-test-certificate.ps1` creates a self-signed certificate for trying the signing steps. Never use it for public releases.
 
@@ -60,5 +59,6 @@ See [docs/wiki/Publishing.md](../docs/wiki/Publishing.md) for certificates, the 
 
 - `compile.bat`: double-click entry point; passes its options on and waits for a key press at the end.
 - `compile.ps1`: the build pipeline.
-- `pack-extension.mjs`: CRX3 packer and verifier, Web Store zip and key/ID helper (`node pack-extension.mjs id <key.pem>`).
+- `release-assets.py`: Firefox signing and verification, release notes, and checksums.
+- `pack-extension.mjs`: CRX3 packer, verifier, and key/ID helper (`node pack-extension.mjs id <key.pem>`).
 - `save-secret.ps1`, `new-test-certificate.ps1`: signing helpers.

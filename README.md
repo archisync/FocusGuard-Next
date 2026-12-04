@@ -153,7 +153,7 @@ Before 1.1.2, allow rules were exceptions to the blocklist. Existing enabled all
 
 - Match the companion variant to the installed MSI. For the test build, load `%ProgramFiles%\FocusGuard-Test\browser-extension`.
 - The Chromium companion IDs changed in 1.1.20. Remove the old unpacked companion, load the installed folder again and re-enable private access.
-- Firefox and Firefox Beta need a Mozilla-signed XPI for permanent installation. See [Firefox signing](docs/wiki/Firefox-signing.md).
+- For Firefox, Firefox Beta, and LibreWolf, install the Mozilla-signed XPI that matches your Windows installer. In `about:addons`, use **Install Add-on From File** and allow the companion to run in private windows. See the [browser setup guide](docs/wiki/Browser.md#set-up-firefox-firefox-beta-or-librewolf).
 - The app never silently grants an extension private-browsing access. It checks for that permission and closes a non-compliant supported browser after the grace period. Known unsupported browsers are blocked while website protection is active.
 - New block rules and profile starts from the browser need unlocked settings. Allow rules and rule removal also wait until Hard Mode and schedules end.
 </details>
@@ -201,10 +201,9 @@ No Visual Studio needed. On first run the script finds CMake, Ninja, llvm-mingw,
 | Output | What it is |
 |---|---|
 | `FocusGuard-<v>-Setup.msi` · `FocusGuard-Test-<v>-Setup.msi` | Production and test installers |
-| `FocusGuard-Chrome-<v>.crx` · `…-Test-<v>.crx` | Signed Chromium companions (CRX3) |
-| `FocusGuard-Chrome-<v>-WebStore.zip` | Chrome Web Store upload |
-| `FocusGuard-Firefox-<v>-unsigned.xpi` · `…-Test-…` | Firefox companions (Mozilla-signed with `-SignFirefox`) |
-| `SHA256SUMS.txt` · `README.txt` | Checksums and build notes |
+| `FocusGuard-Chromium-<v>.crx` · `…-Test-<v>.crx` | Signed Chromium companions (CRX3) |
+| `FocusGuard-Firefox-<v>.xpi` · `…-Test-…` | Firefox companions. `Mozilla.txt` enables automatic Mozilla signing for both variants. |
+| `SHA256SUMS.txt` · `README.txt` · `RELEASE-NOTES.md` | Checksums and release notes for the final packages |
 
 Versions are `1.1.x`. When any tracked source file has changed since the last successful compile, `x` is raised automatically. Options: `-NoBump`, `-Bump`, `-SkipTests`, `-ProdOnly`, `-TestOnly`, `-NoExtensions`, `-SignFirefox` and `-Redetect`. Details are in [compile-fg/README.md](compile-fg/README.md).
 

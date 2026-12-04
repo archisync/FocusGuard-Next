@@ -62,7 +62,7 @@ for group in extension['web_accessible_resources']:
         assert (root / 'browser-extension' / relative).is_file(), f'Missing block-page asset: {relative}'
 print(f'PASS: {len(manifest)} shipped hashes, companion ID, native-host registration and referenced assets')
 firefox = json.loads((root / 'browser-extension-firefox/manifest.json').read_text(encoding='utf-8'))
-firefox_id = 'focusguard-test@focusguard.local' if test else 'focusguard@focusguard.local'
+firefox_id = 'focusguard-test@focusguard.local' if test else 'focusguardmain@focusguard.local'
 assert firefox['manifest_version'] == 2 and firefox['browser_specific_settings']['gecko']['id'] == firefox_id
 firefox_host = json.loads((root / 'browser-native-host-firefox.json').read_text(encoding='utf-8'))
 assert firefox_host['allowed_extensions'] == [firefox_id]

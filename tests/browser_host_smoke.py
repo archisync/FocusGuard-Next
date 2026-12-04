@@ -59,9 +59,11 @@ assert len(answers) == len(blocked)
 assert all(answer.get("ok") is False and answer.get("error") for answer in answers)
 assert [answer["id"] for answer in answers[:5]] == [1, 2, 3, 4, 5]
 assert run(frame(blocked[0]), "chrome-extension://untrusted/").returncode != 0
-addon = "focusguard-test@focusguard.local" if variant == "test" else "focusguard@focusguard.local"
+addon = "focusguard-test@focusguard.local" if variant == "test" else "focusguardmain@focusguard.local"
 firefox = run(frame(blocked[0]), [r"C:\FocusGuard\firefox-host.json", addon])
 assert firefox.returncode == 0 and replies(firefox.stdout)[0]["ok"] is False
+retired_addon = "focusguard@focusguard.local"
+assert run(frame(blocked[0]), [r"C:\FocusGuard\firefox-host.json", retired_addon]).returncode != 0
 assert run(frame(blocked[0]), [r"C:\FocusGuard\firefox-host.json", "untrusted@example.com"]).returncode != 0
 assert run(struct.pack("<I", 16385)).returncode != 0
 assert run(struct.pack("<I", 0)).returncode != 0

@@ -33,7 +33,7 @@ if(FG_TEST)
     set(FG_FIREFOX_ID "focusguard-test@focusguard.local")
 else()
     set(FG_HOST_NAME "com.focusguard.browser")
-    set(FG_FIREFOX_ID "focusguard@focusguard.local")
+    set(FG_FIREFOX_ID "focusguardmain@focusguard.local")
 endif()
 # The installed unpacked/CRX companion and, optionally, the Chrome Web Store copy.
 set(FG_ORIGINS "\"chrome-extension://${FG_CHROME_ID}/\"")

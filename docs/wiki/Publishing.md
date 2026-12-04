@@ -70,7 +70,7 @@ Azure Artifact Signing uses its own signtool dlib (`/dlib Azure.CodeSigning.Dlib
 
 ## 2. Checksums and GitHub releases
 
-Releases are built locally; the repository has no GitHub Actions workflows. Every compile writes `SHA256SUMS.txt` next to the packages. Upload it together with the MSIs and companions so users can compare:
+Releases are built locally. Each successful compile writes `SHA256SUMS.txt` and `RELEASE-NOTES.md` next to the final packages. Upload it together with the MSIs and companions so users can compare:
 
 ```powershell
 Get-FileHash .\FocusGuard-1.1.21-Setup.msi -Algorithm SHA256
@@ -109,7 +109,7 @@ A store install updates automatically, is verified by Chrome and survives Chrome
 
 ### Each release
 
-1. Run `compile-fg\compile.bat` and take `compile-fg\<version>\FocusGuard-Chrome-<version>-WebStore.zip`. This zip is the production companion **without** the `"key"` field, because the store rejects uploads that contain one.
+1. For a separate store submission, run `compile-fg\compile.bat`, then use `node compile-fg/pack-extension.mjs store build/compile-stage/chrome-prod build/FocusGuard-WebStore.zip` from the repository root. This creates a store upload with the production manifest's `"key"` field removed.
 2. For the first release: **New item** > upload the zip. For later releases: open the item > **Package > Upload new package**.
 3. **Store listing**:
    - a description that says the extension works only together with the FocusGuard Windows app (link the GitHub releases page);
@@ -152,7 +152,7 @@ Firefox and Firefox Beta install only **Mozilla-signed** add-ons permanently. Li
 
 1. Create a Mozilla account and sign in to the [Add-on Developer Hub](https://addons.mozilla.org/developers/). Accept the distribution agreement.
 2. Generate API credentials at [Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/): a *JWT issuer* (`user:12345:67`) and a *JWT secret*.
-3. Store them, encrypted, for `compile.bat`:
+3. Put the issuer on line 2 and the secret on line 4 of the Git-ignored `compile-fg/Mozilla.txt`. To use encrypted storage outside the checkout, run this command and invoke the build with `-SignFirefox`:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File compile-fg\save-secret.ps1 -Amo
@@ -161,10 +161,10 @@ Firefox and Firefox Beta install only **Mozilla-signed** add-ons permanently. Li
 ### Unlisted signing (simplest)
 
 ```powershell
-compile-fg\compile.bat -SignFirefox
+compile-fg\compile.bat
 ```
 
-This builds as usual, then runs `web-ext sign --channel unlisted` on the production companion. The Mozilla-signed `FocusGuard-Firefox-<version>.xpi` is written next to the unsigned one. Attach it to the GitHub release. Users open the file in Firefox to install it. AMO rejects a second upload with the same version, which is why every change gets a new `1.1.x`. The add-on ID `focusguard@focusguard.local` is reserved for your account on the first upload. The test variant (`focusguard-test@focusguard.local`) can be signed the same way, but usually there is no need.
+With `Mozilla.txt` present, the build signs the production (`focusguardmain@focusguard.local`) and test (`focusguard-test@focusguard.local`) companions for unlisted distribution. It checks that each signed package matches its build before generating release notes and checksums. Existing AMO submissions for the same version are reusable when their package contents match. See the [Firefox signing workflow](Firefox-signing.md#optional-local-signing).
 
 ### Listed on addons.mozilla.org
 
@@ -180,7 +180,7 @@ This builds as usual, then runs `web-ext sign --channel unlisted` on the product
 ## Release checklist
 
 1. Commit your changes, then run `compile-fg\compile.bat`. It raises the version, builds, tests and packages everything into `compile-fg\<version>\`.
-2. Optional: run `compile.bat -SignFirefox -NoBump` to add the Mozilla-signed XPI.
+2. Check that the release folder contains the signed production and test XPIs. Verify the checksums and use `RELEASE-NOTES.md` for the release description.
 3. Commit the version change in `CMakeLists.txt`, then tag and push it (`git tag v<version>`, `git push origin main v<version>`).
-4. Create the GitHub release and upload the MSI, CRX, signed XPI and `SHA256SUMS.txt` from `compile-fg\<version>\` (see [section 2](#2-checksums-and-github-releases)).
-5. Upload the Web Store zip to the Chrome dashboard and, for a listed add-on, the XPI to AMO.
+4. Create the GitHub release and attach the MSIs, CRXs, signed XPIs, and `SHA256SUMS.txt` from `compile-fg\<version>\`. Use the verified release notes for the release description. See [checksums and GitHub releases](#2-checksums-and-github-releases).
+5. For a listed Firefox add-on, submit the XPI to AMO.

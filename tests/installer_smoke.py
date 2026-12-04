@@ -5,7 +5,7 @@ change machine state or execute DLL/EXE/script custom actions. The only action
 this script explicitly executes is AppSearch, to read the OS registry value.
 LaunchConditions and installation/custom-action sequences are never executed.
 
-Usage: python tests/installer_smoke.py path/to/FocusGuard-Setup.msi
+Usage: python tests/installer_smoke.py path/to/FocusGuard-Setup.msi [expected_version]
 """
 from contextlib import contextmanager
 import ctypes
@@ -172,7 +172,7 @@ def verify_metadata(database):
     return os_conditions[0][0]
 
 
-def run(msi_path):
+def run(msi_path, expected_version=None):
     initialized = ole.CoInitializeEx(None, 2)
     require(initialized in (0, 1), f"Cannot initialize COM: HRESULT {initialized:#x}")
     previous_ui = msi.MsiSetInternalUI(UI_NONE, None)
@@ -181,6 +181,10 @@ def run(msi_path):
         checked(msi.MsiOpenPackageExW(str(msi_path), IGNORE_MACHINE_STATE, ctypes.byref(session_id)),
                 "Open restricted MSI session")
         with handle(session_id.value) as session:
+            version = get_property(session, "ProductVersion")
+            if expected_version is not None:
+                require(version == expected_version, f"MSI ProductVersion is {version!r}, expected {expected_version!r}")
+            print(f"ProductVersion: {version}", flush=True)
             with handle(msi.MsiGetActiveDatabase(session)) as database:
                 condition = verify_metadata(database)
             print(f"MSI: {msi_path.name}\nAuthored OS condition: {condition}", flush=True)
@@ -228,10 +232,10 @@ def run(msi_path):
 
 if __name__ == "__main__":
     try:
-        require(len(sys.argv) == 2, "Usage: installer_smoke.py path/to/FocusGuard-Setup.msi")
+        require(len(sys.argv) in (2, 3), "Usage: installer_smoke.py path/to/FocusGuard-Setup.msi [expected_version]")
         package = Path(sys.argv[1]).resolve(strict=True)
         require(package.suffix.lower() == ".msi", "Expected an MSI file")
-        run(package)
+        run(package, *sys.argv[2:])
     except Exception as error:
         print(f"FAIL: {error}", file=sys.stderr, flush=True)
         sys.exit(1)

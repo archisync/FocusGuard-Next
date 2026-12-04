@@ -1,6 +1,7 @@
-# Build outputs and machine-specific state. Only the scripts are committed.
+# Build outputs, machine-specific state, and signing credentials.
 /[0-9]*/
 /paths.ini
+/Mozilla.txt
 /build-state.json
 /build-history.log
 *.pem
